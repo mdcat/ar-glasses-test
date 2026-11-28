@@ -381,7 +381,7 @@ AFRAME.registerComponent('grabbable', {
       this.cursor = e.detail.cursorEl;
       this.dist = (e.detail.intersection && e.detail.intersection.distance) || 0.6;
       const lc = document.querySelector('#cam').components['look-controls'];
-      if (lc && this.cursor === sceneEl) lc.data.enabled = false, lc.pause();
+      if (lc && this.cursor === sceneEl) lc.data.enabled = false;
       haptic(this.cursor, 0.5, 60);
       this.onUp = () => this.release();
       this.cursor.addEventListener('mouseup', this.onUp);
@@ -392,7 +392,7 @@ AFRAME.registerComponent('grabbable', {
     const cur = this.cursor; this.cursor = null;
     cur.removeEventListener('mouseup', this.onUp);
     const lc = document.querySelector('#cam').components['look-controls'];
-    if (lc) { lc.data.enabled = true; lc.play(); }
+    if (lc) { lc.data.enabled = true; lc.mouseDown = false; }
     Train.dropCassette(cur);
   },
   tick() {
