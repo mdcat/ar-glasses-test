@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의료기기 VR 교육 목업</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.4.2/dist/aframe-v1.4.2.min.js"></script>
+<style>
+/* VOICE clinical, calm · IDEA a training ward · PICTURE the 3D scene itself
+   COLOUR white/teal medical, red for errors · TYPE Noto Sans KR · LAYOUT full-screen scene + small help card */
+html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
+#help{position:fixed;left:12px;bottom:12px;z-index:10;max-width:340px;background:rgba(14,40,48,.88);color:#eaf6f6;
+  padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
+#help b{color:#7fe0d4}#help button{margin-top:6px;background:none;border:1px solid #7fe0d4;color:#7fe0d4;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+#help.min p{display:none}
+#ver{position:fixed;right:12px;top:10px;z-index:10;color:#fff;opacity:.6;font-size:12px}
+</style>
+</head>
+<body>
+<div id="help"><p><b>PC 미리보기</b>: 마우스로 끌어서 둘러보기, 클릭으로 버튼 누르기, 카세트는 누른 채로 끌어서 옮기기. WASD로 이동.<br>
+<b>VR(오큘러스 퀘스트)</b>: 오른쪽 아래 <b>VR</b> 버튼 → 컨트롤러 레이저로 가리키고 <b>트리거</b>로 누르기·잡기.</p>
+<button id="helpBtn" type="button">도움말 접기</button></div>
+<div id="ver">mockup v0.1</div>
+
+<a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
+  cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
+  <a-assets timeout="3000"></a-assets>
+
+  <a-entity light="type: ambient; intensity: 0.75; color: #ffffff"></a-entity>
+  <a-entity light="type: directional; intensity: 0.6" position="1 3 2"></a-entity>
+
+  <a-entity id="rig">
+    <a-camera id="cam" position="0 1.6 0" wasd-controls="acceleration: 20"></a-camera>
+    <a-entity id="handL" laser-controls="hand: left" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4"></a-entity>
+    <a-entity id="handR" laser-controls="hand: right" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4"></a-entity>
+  </a-entity>
+
+  <a-sky id="sky" color="#16323b"></a-sky>
+
+  <!-- ========== 1. MENU ========== -->
+  <a-entity id="s-menu" class="scene">
+    <a-circle radius="4" rotation="-90 0 0" color="#1f4550"></a-circle>
+    <a-ring radius-inner="1.2" radius-outer="1.24" rotation="-90 0 0" position="0 0.01 0" color="#7fe0d4"></a-ring>
+    <a-entity position="0 2.05 -2" ktext="text: 의료기기 VR 교육 체험; sub: 목업 데모 · 인퓨전 펌프 편; w: 1.8; h: 0.42; size: 64; bg: #0e2830; color: #ffffff"></a-entity>
+    <a-entity class="clickable" position="0 1.55 -2" btn="go: space"
+      ktext="text: ① 사용 공간 둘러보기; sub: 병실 환경 + 가이드 영상 시청; w: 1.3; h: 0.3; size: 46; bg: #138a7e"></a-entity>
+    <a-entity class="clickable" position="0 1.17 -2" btn="go: train"
+      ktext="text: ② 컨트롤러 조작 실습; sub: 전원 → 수액세트 장착 → 속도 설정 → 시작; w: 1.3; h: 0.3; size: 46; bg: #1f6fa8"></a-entity>
+    <a-entity position="0 0.82 -2" ktext="text: 레이저로 가리키고 트리거를 당기세요 (PC는 클릭); w: 1.3; h: 0.1; size: 30; bg: transparent; color: #a9cfd0"></a-entity>
+  </a-entity>
+
+  <!-- ========== 2. SPACE (ward room) ========== -->
+  <a-entity id="s-space" class="scene" visible="false">
+    <a-entity id="room">
+      <a-plane width="7" height="7" rotation="-90 0 0" color="#cfd6d9"></a-plane>
+      <a-box width="7" height="3" depth="7" position="0 1.5 0" material="side: back; color: #eef3f2"></a-box>
+      <a-box width="7" height="0.12" depth="0.02" position="0 0.06 -3.48" color="#9fb3b6"></a-box>
+      <!-- window -->
+      <a-plane width="1.8" height="1.1" position="-1.2 1.7 -3.48" color="#bfe3f5"></a-plane>
+      <a-plane width="0.04" height="1.1" position="-1.2 1.7 -3.47" color="#ffffff"></a-plane>
+      <!-- bed -->
+      <a-entity position="-1.25 0 -1.9" rotation="0 90 0">
+        <a-box width="2" height="0.12" depth="0.95" position="0 0.55 0" color="#ffffff"></a-box>
+        <a-box width="2" height="0.35" depth="0.9" position="0 0.3 0" color="#8aa0a6"></a-box>
+        <a-box width="0.06" height="0.6" depth="0.95" position="-1 0.8 0" color="#5b7c84"></a-box>
+        <a-box width="0.5" height="0.1" depth="0.6" position="-0.7 0.66 0" color="#dfe9f1"></a-box>
+        <a-box width="1.2" height="0.05" depth="0.92" position="0.3 0.63 0" color="#9cc7d6"></a-box>
+      </a-entity>
+      <!-- IV pole + pump next to bed -->
+      <a-entity position="-0.6 0 -1.7">
+        <a-cylinder radius="0.015" height="1.9" position="0 0.95 0" color="#b8c2c6"></a-cylinder>
+        <a-cylinder radius="0.25" height="0.04" position="0 0.06 0" color="#5b6b70"></a-cylinder>
+        <a-box width="0.3" height="0.24" depth="0.14" position="0 1.1 0.07" color="#f6f8f9"></a-box>
+        <a-plane width="0.16" height="0.07" position="-0.04 1.15 0.141" color="#2a4a3a"></a-plane>
+        <a-box width="0.16" height="0.26" depth="0.04" position="0 1.75 0.03" material="color: #cfeaf7; opacity: 0.75; transparent: true"></a-box>
+      </a-entity>
+      <!-- patient monitor -->
+      <a-entity position="-2.4 0 -2.6">
+        <a-cylinder radius="0.02" height="1.4" position="0 0.7 0" color="#7b8a8f"></a-cylinder>
+        <a-box width="0.45" height="0.32" depth="0.08" position="0 1.55 0" color="#2b3437"></a-box>
+        <a-plane width="0.4" height="0.26" position="0 1.55 0.041" color="#06251d"></a-plane>
+      </a-entity>
+      <!-- outlet -->
+      <a-box width="0.12" height="0.08" depth="0.02" position="0.2 0.45 -3.48" color="#ffffff"></a-box>
+      <!-- door -->
+      <a-plane width="1.1" height="2.1" position="3.48 1.05 0.5" rotation="0 -90 0" color="#b9a58d"></a-plane>
+    </a-entity>
+
+    <!-- 360 video mode (only with ?v360=URL) -->
+    <a-entity id="vsphereHolder"></a-entity>
+
+    <!-- hotspots -->
+    <a-entity class="clickable hs" position="-0.3 1.3 -1.55" hotspot="info: 펌프는 침상 옆 수액 거치대에 고정합니다. 환자 팔 높이보다 약간 높게, 화면이 간호사 쪽을 향하도록 설치하세요."></a-entity>
+    <a-entity class="clickable hs" position="0.2 0.65 -3.3" hotspot="info: 전원 콘센트. 이동 시에는 배터리로 동작하지만, 병실에서는 항상 콘센트에 연결해 충전 상태를 유지하세요."></a-entity>
+    <a-entity class="clickable hs" position="-2.4 1.95 -2.5" hotspot="info: 환자 모니터와 펌프 알람음이 섞이지 않도록 서로 1m 이상 떨어뜨려 두는 것을 권장합니다."></a-entity>
+    <a-entity id="hsPanel" position="0 2.3 -2.2" visible="false" ktext="text: ; w: 1.5; h: 0.34; size: 34; bg: #0e2830; align: left"></a-entity>
+
+    <!-- guide video (canvas animation stands in for a real mp4) -->
+    <a-entity position="1.55 1.55 -1.9" rotation="0 -35 0">
+      <a-plane width="1.32" height="0.82" position="0 0 -0.01" color="#1b2a30"></a-plane>
+      <a-entity id="guideVideo" guidevideo></a-entity>
+      <a-entity class="clickable" position="-0.25 -0.55 0" btn="action: vplay" ktext="text: ▶ 재생 / 일시정지; w: 0.6; h: 0.13; size: 34; bg: #138a7e"></a-entity>
+      <a-entity class="clickable" position="0.35 -0.55 0" btn="action: vnext" ktext="text: 다음 장면 ▷; w: 0.45; h: 0.13; size: 34; bg: #3a5a63"></a-entity>
+    </a-entity>
+
+    <a-entity class="clickable" position="-0.25 0.95 -1.0" rotation="-25 0 0" btn="go: menu" ktext="text: ◁ 메뉴; w: 0.36; h: 0.13; size: 34; bg: #3a5a63"></a-entity>
+    <a-entity class="clickable" position="0.32 0.95 -1.0" rotation="-25 0 0" btn="go: train" ktext="text: 조작 실습으로 ▷; w: 0.62; h: 0.13; size: 34; bg: #1f6fa8"></a-entity>
+  </a-entity>
+
+  <!-- ========== 3. TRAINING ========== -->
+  <a-entity id="s-train" class="scene" visible="false">
+    <a-circle radius="3" rotation="-90 0 0" color="#d5dcdf"></a-circle>
+    <a-entity id="pole" position="0 0 -0.85">
+      <a-cylinder radius="0.015" height="1.95" position="0 0.975 0" color="#b8c2c6"></a-cylinder>
+      <a-cylinder radius="0.25" height="0.04" position="0 0.04 0" color="#5b6b70"></a-cylinder>
+      <a-box width="0.18" height="0.28" depth="0.05" position="0 1.72 0.03" material="color: #cfeaf7; opacity: 0.75; transparent: true"></a-box>
+      <a-entity position="0 1.62 0.03" ktext="text: 생리식염수 500mL; w: 0.15; h: 0.04; size: 22; bg: #ffffff; color: #1f4550"></a-entity>
+      <a-cylinder radius="0.012" height="0.06" position="0 1.55 0.03" material="color: #e8f4fa; opacity: 0.8; transparent: true"></a-cylinder>
+      <a-sphere id="drop" radius="0.006" position="0 1.57 0.03" color="#7fc4e8" visible="false"></a-sphere>
+      <a-cylinder radius="0.003" height="0.25" position="0 1.4 0.03" color="#e6eef1"></a-cylinder>
+    </a-entity>
+
+    <!-- infusion pump -->
+    <a-entity id="pump" position="0 1.12 -0.78">
+      <a-box width="0.34" height="0.28" depth="0.14" color="#f6f8f9"></a-box>
+      <a-box width="0.34" height="0.03" depth="0.142" position="0 0.125 0" color="#138a7e"></a-box>
+      <a-entity id="pscreen" position="-0.045 0.05 0.071" ktext="text: ; w: 0.2; h: 0.1; size: 30; bg: #10181a; color: #3a4a4c"></a-entity>
+      <a-entity id="slot" position="-0.045 -0.085 0.071" ktext="text: 수액세트 투입구; w: 0.2; h: 0.06; size: 22; bg: #e3eaec; color: #6a7c80; dash: 1"></a-entity>
+
+      <a-cylinder id="btnPower" class="clickable" pbtn="act: power" radius="0.022" height="0.016" rotation="90 0 0" position="0.12 0.07 0.075" color="#2fa35a"></a-cylinder>
+      <a-entity position="0.12 0.033 0.071" ktext="text: 전원; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
+      <a-cylinder id="btnUp" class="clickable" pbtn="act: up" radius="0.02" height="0.016" rotation="90 0 0" position="0.075 -0.02 0.075" color="#5d7177"></a-cylinder>
+      <a-entity position="0.075 -0.02 0.0845" ktext="text: ▲; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
+      <a-cylinder id="btnDown" class="clickable" pbtn="act: down" radius="0.02" height="0.016" rotation="90 0 0" position="0.075 -0.075 0.075" color="#5d7177"></a-cylinder>
+      <a-entity position="0.075 -0.075 0.0845" ktext="text: ▼; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
+      <a-cylinder id="btnStart" class="clickable" pbtn="act: start" radius="0.022" height="0.016" rotation="90 0 0" position="0.135 -0.05 0.075" color="#1f6fa8"></a-cylinder>
+      <a-entity position="0.135 -0.087 0.071" ktext="text: 시작; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
+    </a-entity>
+
+    <!-- tray table + cassette -->
+    <a-entity position="0.5 0 -0.6">
+      <a-box width="0.5" height="0.03" depth="0.35" position="0 0.85 0" color="#c9d3d6"></a-box>
+      <a-cylinder radius="0.02" height="0.85" position="0 0.425 0" color="#8b9a9f"></a-cylinder>
+    </a-entity>
+    <a-entity id="cassette" class="clickable" grabbable position="0.5 0.89 -0.6">
+      <a-box width="0.18" height="0.045" depth="0.025" color="#2f7fd0"></a-box>
+      <a-cylinder radius="0.004" height="0.12" position="-0.12 0 0" rotation="0 0 90" color="#e6eef1"></a-cylinder>
+      <a-cylinder radius="0.004" height="0.12" position="0.12 0 0" rotation="0 0 90" color="#e6eef1"></a-cylinder>
+    </a-entity>
+
+    <a-ring id="hl" radius-inner="0.032" radius-outer="0.042" color="#ffd23f" material="shader: flat; transparent: true; opacity: 0.95"
+      animation="property: scale; from: 1 1 1; to: 1.35 1.35 1.35; dir: alternate; loop: true; dur: 600; easing: easeInOutSine"></a-ring>
+
+    <a-entity id="banner" position="0 1.36 -0.74" ktext="text: 단계를 따라 조작해 보세요; w: 0.75; h: 0.1; size: 34; bg: #0e2830"></a-entity>
+    <a-entity id="guide" position="-0.78 1.3 -1.0" rotation="0 35 0" ktext="text: ; w: 0.62; h: 0.6; size: 30; bg: #0e2830; align: left"></a-entity>
+    <a-entity class="clickable" position="-0.9 0.92 -0.92" rotation="0 35 0" btn="go: menu" ktext="text: ◁ 메뉴; w: 0.22; h: 0.09; size: 28; bg: #3a5a63"></a-entity>
+    <a-entity class="clickable" position="-0.66 0.92 -1.09" rotation="0 35 0" btn="action: reset" ktext="text: ↺ 다시 하기; w: 0.3; h: 0.09; size: 28; bg: #3a5a63"></a-entity>
+  </a-entity>
+</a-scene>
+
+<script>
+{
+const FONT = '"Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const PPM = 900; // canvas pixels per metre
+
+function wrap(ctx, text, maxW) {
+  const out = [];
+  String(text).split('\n').forEach(para => {
+    let line = '';
+    for (const word of para.split(' ')) {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width <= maxW) { line = test; continue; }
+      if (line) out.push(line);
+      line = '';
+      for (const ch of word) { // break long Korean runs per character
+        if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ''; }
+        line += ch;
+      }
+    }
+    out.push(line);
+  });
+  return out;
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+/* Text panel drawn on a canvas so Korean renders everywhere (A-Frame's built-in fonts lack Hangul). */
+AFRAME.registerComponent('ktext', {
+  schema: { text: {default: ''}, sub: {default: ''}, w: {default: 1}, h: {default: 0.2}, size: {default: 32},
+    bg: {default: '#0e2830'}, color: {default: '#ffffff'}, align: {default: 'center'}, dash: {default: 0}, border: {default: ''} },
+  init() {
+    this.canvas = document.createElement('canvas');
+    this.tex = new THREE.CanvasTexture(this.canvas);
+    this.tex.minFilter = THREE.LinearFilter; this.tex.generateMipmaps = false;
+    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat);
+    this.el.setObject3D('mesh', this.mesh);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.draw());
+  },
+  update() { this.draw(); },
+  draw() {
+    const d = this.data, c = this.canvas;
+    const W = Math.min(2048, Math.round(d.w * PPM)), H = Math.min(2048, Math.round(d.h * PPM));
+    const k = W / (d.w * PPM); // scale if capped
+    c.width = W; c.height = H;
+    this.mesh.scale.set(d.w, d.h, 1);
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    if (d.bg !== 'transparent') {
+      ctx.fillStyle = d.bg; rr(ctx, 0, 0, W, H, Math.min(W, H) * 0.14); ctx.fill();
+    }
+    if (d.border) { ctx.strokeStyle = d.border; ctx.lineWidth = 10 * k; rr(ctx, 5, 5, W - 10, H - 10, Math.min(W, H) * 0.12); ctx.stroke(); }
+    if (d.dash) { ctx.setLineDash([16, 10]); ctx.strokeStyle = '#7b9094'; ctx.lineWidth = 5; rr(ctx, 4, 4, W - 8, H - 8, 10); ctx.stroke(); ctx.setLineDash([]); }
+    const size = d.size * k, sub = size * 0.72, pad = Math.min(size * 0.6, W * 0.06);
+    ctx.font = `700 ${size}px ${FONT}`;
+    const lines = d.text ? wrap(ctx, d.text, W - pad * 2) : [];
+    ctx.font = `400 ${sub}px ${FONT}`;
+    const slines = d.sub ? wrap(ctx, d.sub, W - pad * 2) : [];
+    const total = lines.length * size * 1.3 + slines.length * sub * 1.35 + (slines.length ? size * 0.2 : 0);
+    let y = d.align === 'left' ? pad : (H - total) / 2;
+    ctx.textBaseline = 'top'; ctx.textAlign = d.align === 'left' ? 'left' : 'center';
+    const x = d.align === 'left' ? pad : W / 2;
+    ctx.fillStyle = d.color; ctx.font = `700 ${size}px ${FONT}`;
+    lines.forEach(l => { ctx.fillText(l, x, y); y += size * 1.3; });
+    if (slines.length) { y += size * 0.2; ctx.globalAlpha = 0.85; ctx.font = `400 ${sub}px ${FONT}`; slines.forEach(l => { ctx.fillText(l, x, y); y += sub * 1.35; }); ctx.globalAlpha = 1; }
+    this.tex.needsUpdate = true;
+  },
+  remove() { this.el.removeObject3D('mesh'); this.tex.dispose(); this.mat.dispose(); }
+});
+
+/* ---------- sound + haptics ---------- */
+let actx = null;
+function beep(ok) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [880, 1320] : [220, 180];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = ok ? 'sine' : 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, actx.currentTime + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.15, actx.currentTime + i * 0.12 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + i * 0.12 + 0.18);
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime + i * 0.12); o.stop(actx.currentTime + i * 0.12 + 0.2);
+    });
+  } catch (e) {}
+}
+function haptic(cursorEl, strength, ms) {
+  try {
+    const tc = cursorEl && cursorEl.components['tracked-controls'];
+    const src = tc && tc.controller;
+    const gp = src && (src.gamepad || src);
+    const act = gp && gp.hapticActuators && gp.hapticActuators[0];
+    if (act && act.pulse) act.pulse(strength, ms);
+  } catch (e) {}
+}
+
+/* ---------- scenes ---------- */
+const sceneEl = document.querySelector('a-scene');
+const SKY = { menu: '#16323b', space: '#eef3f2', train: '#e9eff1' };
+function refreshRays() {
+  document.querySelectorAll('[raycaster]').forEach(el => { const r = el.components.raycaster; if (r) r.refreshObjects(); });
+}
+function go(name) {
+  document.querySelectorAll('.scene').forEach(s => {
+    const on = s.id === 's-' + name;
+    s.setAttribute('visible', on);
+    s.querySelectorAll('[data-click]').forEach(c => c.classList.toggle('clickable', on));
+  });
+  document.querySelector('#sky').setAttribute('color', SKY[name]);
+  const cam = document.querySelector('#cam'), rig = document.querySelector('#rig');
+  rig.object3D.position.set(0, 0, 0);
+  if (!sceneEl.is('vr-mode')) { cam.object3D.position.set(0, 1.6, name === 'train' ? 0.3 : 0); }
+  const lc = cam.components['look-controls'];
+  if (lc) { lc.pitchObject.rotation.x = name === 'train' ? -0.35 : 0; lc.yawObject.rotation.y = 0; }
+  if (name === 'train') Train.reset();
+  const v = document.querySelector('#guideVideo').components.guidevideo; if (v) v.setPlaying(name === 'space');
+  refreshRays();
+}
+// mark every clickable so go() can toggle it per scene
+document.querySelectorAll('.scene .clickable').forEach(c => c.setAttribute('data-click', ''));
+
+AFRAME.registerComponent('btn', {
+  schema: { go: {default: ''}, action: {default: ''} },
+  init() {
+    const el = this.el;
+    el.addEventListener('mouseenter', () => el.object3D.scale.set(1.06, 1.06, 1.06));
+    el.addEventListener('mouseleave', () => el.object3D.scale.set(1, 1, 1));
+    el.addEventListener('click', e => {
+      haptic(e.detail && e.detail.cursorEl, 0.3, 40);
+      if (this.data.go) go(this.data.go);
+      if (this.data.action === 'reset') Train.reset();
+      const v = document.querySelector('#guideVideo').components.guidevideo;
+      if (this.data.action === 'vplay') v.setPlaying(!v.playing);
+      if (this.data.action === 'vnext') v.next();
+    });
+  }
+});
+
+AFRAME.registerComponent('hotspot', {
+  schema: { info: {default: ''} },
+  init() {
+    const el = this.el;
+    el.setAttribute('geometry', 'primitive: sphere; radius: 0.06');
+    el.setAttribute('material', 'shader: flat; color: #ff8a3d');
+    el.setAttribute('animation', 'property: scale; from: 1 1 1; to: 1.3 1.3 1.3; dir: alternate; loop: true; dur: 800');
+    el.addEventListener('click', () => {
+      const p = document.querySelector('#hsPanel'), wp = new THREE.Vector3();
+      el.object3D.getWorldPosition(wp);
+      p.object3D.position.set(wp.x * 0.6, Math.max(wp.y + 0.35, 1.6), wp.z * 0.6 + 0.3);
+      p.object3D.lookAt(0, p.object3D.position.y, 0);
+      p.setAttribute('ktext', 'text', this.data.info);
+      p.setAttribute('visible', true);
+      beep(true);
+    });
+  }
+});
+
+/* Guide "video": a canvas animation standing in for an mp4 tutorial clip. */
+AFRAME.registerComponent('guidevideo', {
+  init() {
+    this.canvas = document.createElement('canvas'); this.canvas.width = 640; this.canvas.height = 384;
+    this.tex = new THREE.CanvasTexture(this.canvas); this.tex.minFilter = THREE.LinearFilter; this.tex.generateMipmaps = false;
+    this.el.setObject3D('mesh', new THREE.Mesh(new THREE.PlaneGeometry(1.28, 0.768), new THREE.MeshBasicMaterial({ map: this.tex })));
+    this.scenes = [
+      ['펌프 사용 전 점검', '외관 파손, 전원 코드, 배터리 표시를 확인합니다.'],
+      ['수액 거치대에 고정', '클램프로 펌프를 거치대에 단단히 고정합니다.'],
+      ['수액세트 장착', '도어를 열고 카세트를 투입구에 끝까지 밀어 넣습니다.'],
+      ['속도 설정 후 시작', '처방된 속도(mL/h)를 입력하고 시작을 누릅니다.']
+    ];
+    this.t = 0; this.idx = 0; this.playing = false; this.last = 0; this.draw();
+  },
+  setPlaying(p) { this.playing = p; this.draw(); },
+  next() { this.idx = (this.idx + 1) % this.scenes.length; this.t = 0; this.draw(); },
+  tick(time, dt) {
+    if (!this.playing) return;
+    this.t += dt / 1000;
+    if (this.t > 6) this.next();
+    if (time - this.last > 80) { this.last = time; this.draw(); }
+  },
+  draw() {
+    const c = this.canvas.getContext('2d'), W = 640, H = 384, [title, body] = this.scenes[this.idx], t = this.t;
+    c.fillStyle = '#0f2329'; c.fillRect(0, 0, W, H);
+    // little animated pump illustration
+    const px = 380, py = 90;
+    c.fillStyle = '#b8c2c6'; c.fillRect(px + 110, 20, 8, 300);
+    c.fillStyle = '#f6f8f9'; rr(c, px, py + 60, 180, 140, 14); c.fill();
+    c.fillStyle = '#138a7e'; c.fillRect(px, py + 60, 180, 14);
+    c.fillStyle = this.idx === 3 ? '#1d3b2e' : '#10181a'; c.fillRect(px + 16, py + 86, 100, 50);
+    if (this.idx === 3) { c.fillStyle = '#7dffb2'; c.font = `700 22px ${FONT}`; c.fillText('100 mL/h', px + 20, py + 120); }
+    c.fillStyle = '#2fa35a'; c.beginPath(); c.arc(px + 150, py + 100, 13, 0, 7); c.fill();
+    c.fillStyle = '#1f6fa8'; c.beginPath(); c.arc(px + 150, py + 160, 13, 0, 7); c.fill();
+    if (this.idx === 2) { // cassette sliding in
+      const k = Math.min(1, (t % 3) / 2);
+      c.fillStyle = '#2f7fd0'; c.fillRect(px + 16 + (1 - k) * 160, py + 160, 100, 22);
+    }
+    if (this.idx === 1) { c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.strokeRect(px + 96, py + 50 + Math.sin(t * 4) * 4, 36, 30); }
+    if (this.idx === 0) { c.strokeStyle = '#ffd23f'; c.lineWidth = 4; c.beginPath(); c.arc(px + 90, py + 130, 100 + Math.sin(t * 3) * 6, 0, 7); c.stroke(); }
+    if (this.idx >= 2) { c.strokeStyle = '#ffd23f'; c.lineWidth = 4; c.beginPath(); c.arc(px + 150, py + (this.idx === 3 ? 160 : 170), 22 + Math.sin(t * 6) * 3, 0, 7); c.stroke(); }
+    // text
+    c.fillStyle = '#7fe0d4'; c.font = `700 18px ${FONT}`; c.fillText(`가이드 영상 · ${this.idx + 1}/${this.scenes.length}`, 24, 40);
+    c.fillStyle = '#fff'; c.font = `700 30px ${FONT}`; wrap(c, title, 330).forEach((l, i) => c.fillText(l, 24, 90 + i * 38));
+    c.fillStyle = '#cfe3e4'; c.font = `400 20px ${FONT}`; wrap(c, body, 320).forEach((l, i) => c.fillText(l, 24, 170 + i * 30));
+    // progress bar
+    c.fillStyle = '#2a4047'; c.fillRect(24, H - 30, W - 48, 8);
+    c.fillStyle = '#7fe0d4'; c.fillRect(24, H - 30, (W - 48) * ((this.idx + Math.min(t, 6) / 6) / this.scenes.length), 8);
+    if (!this.playing) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(290, 150); c.lineTo(290, 234); c.lineTo(362, 192); c.fill(); }
+    this.tex.needsUpdate = true;
+  }
+});
+
+/* Grab along the controller ray (or mouse ray) at a fixed distance; release near the slot to snap in. */
+AFRAME.registerComponent('grabbable', {
+  init() {
+    this.cursor = null; this.dist = 0; this.v = new THREE.Vector3();
+    this.el.addEventListener('mousedown', e => {
+      if (Train.s.cassette || !e.detail || !e.detail.cursorEl) return;
+      this.cursor = e.detail.cursorEl;
+      this.dist = (e.detail.intersection && e.detail.intersection.distance) || 0.6;
+      const lc = document.querySelector('#cam').components['look-controls'];
+      if (lc && this.cursor === sceneEl) lc.data.enabled = false, lc.pause();
+      haptic(this.cursor, 0.5, 60);
+      this.onUp = () => this.release();
+      this.cursor.addEventListener('mouseup', this.onUp);
+    });
+  },
+  release() {
+    if (!this.cursor) return;
+    const cur = this.cursor; this.cursor = null;
+    cur.removeEventListener('mouseup', this.onUp);
+    const lc = document.querySelector('#cam').components['look-controls'];
+    if (lc) { lc.data.enabled = true; lc.play(); }
+    Train.dropCassette(cur);
+  },
+  tick() {
+    if (!this.cursor) return;
+    const rc = this.cursor.components.raycaster; if (!rc) return;
+    const ray = rc.raycaster.ray;
+    this.v.copy(ray.direction).multiplyScalar(this.dist).add(ray.origin);
+    this.el.object3D.position.copy(this.v);
+    const slot = Train.slotWorld();
+    document.querySelector('#slot').setAttribute('ktext', 'border', this.v.distanceTo(slot) < 0.14 ? '#2fa35a' : '');
+  }
+});
+
+AFRAME.registerComponent('pbtn', {
+  schema: { act: {default: ''} },
+  init() {
+    const el = this.el;
+    el.addEventListener('mouseenter', () => el.object3D.scale.set(1.12, 1, 1.12));
+    el.addEventListener('mouseleave', () => el.object3D.scale.set(1, 1, 1));
+    el.addEventListener('click', e => {
+      el.object3D.position.z = 0.069; setTimeout(() => el.object3D.position.z = 0.075, 120);
+      Train.press(this.data.act, e.detail && e.detail.cursorEl);
+    });
+  }
+});
+
+/* ---------- training state machine ---------- */
+const STEPS = [
+  ['전원 켜기', '펌프 오른쪽 위 초록색 [전원] 버튼을 누르세요.', '#btnPower'],
+  ['수액세트 장착', '트레이 위 파란 카세트를 트리거로 잡은 채 펌프 아래 점선 투입구로 옮긴 뒤 놓으세요. (PC: 누른 채 끌기)', '#slot'],
+  ['주입 속도 설정', '▲ ▼ 버튼으로 주입 속도를 100 mL/h 로 맞추세요. (1회 25 mL/h)', '#btnUp'],
+  ['주입 시작', '파란색 [시작] 버튼을 누르세요.', '#btnStart']
+];
+const TRAY = new THREE.Vector3(0.5, 0.89, -0.6);
+const Train = {
+  s: {},
+  reset() {
+    this.s = { power: false, cassette: false, rate: 0, running: false, mistakes: 0, t0: performance.now(), t1: 0 };
+    const c = document.querySelector('#cassette');
+    c.object3D.position.copy(TRAY); c.object3D.rotation.set(0, 0, 0);
+    document.querySelector('#drop').setAttribute('visible', false);
+    this.say('단계를 따라 조작해 보세요', '#0e2830');
+    this.render();
+  },
+  step() { const s = this.s; return !s.power ? 0 : !s.cassette ? 1 : s.rate !== 100 ? 2 : !s.running ? 3 : 4; },
+  slotWorld() { const v = new THREE.Vector3(); document.querySelector('#slot').object3D.getWorldPosition(v); return v; },
+  say(msg, bg) { document.querySelector('#banner').setAttribute('ktext', { text: msg, bg }); },
+  ok(msg, cur) { this.say('✔ ' + msg, '#16804a'); beep(true); haptic(cur, 0.4, 60); },
+  bad(msg, cur) { this.s.mistakes++; this.say('✖ ' + msg, '#b3261e'); beep(false); haptic(cur, 1, 220); this.flash(); },
+  flash() { const sc = document.querySelector('#pscreen'); sc.setAttribute('ktext', 'bg', '#5a1410'); setTimeout(() => this.render(), 350); },
+  press(act, cur) {
+    const s = this.s;
+    if (s.running && act !== 'power') { this.say('주입 중입니다. [다시 하기]로 처음부터 연습하세요', '#0e2830'); return; }
+    if (act === 'power') {
+      if (s.running) { this.bad('주입 중에는 전원을 끄지 마세요. 먼저 정지해야 합니다', cur); return; }
+      if (s.power) { this.say('이미 전원이 켜져 있습니다', '#0e2830'); return; }
+      s.power = true; this.ok('전원이 켜졌습니다. 자가 점검 완료', cur);
+    } else if (act === 'up' || act === 'down') {
+      if (!s.power) return this.bad('먼저 전원을 켜세요', cur);
+      if (!s.cassette) return this.bad('수액세트를 먼저 장착해야 속도를 설정할 수 있습니다', cur);
+      s.rate = Math.max(0, Math.min(300, s.rate + (act === 'up' ? 25 : -25)));
+      if (s.rate === 100) this.ok('100 mL/h 설정 완료. 이제 [시작]을 누르세요', cur);
+      else { this.say(`현재 ${s.rate} mL/h · 목표 100 mL/h`, '#0e2830'); beep(true); }
+    } else if (act === 'start') {
+      const st = this.step();
+      if (st === 0) return this.bad('전원이 꺼져 있습니다', cur);
+      if (st === 1) return this.bad('수액세트가 장착되지 않았습니다', cur);
+      if (st === 2) return this.bad(`설정값 오류: ${s.rate} mL/h (처방 100 mL/h)`, cur);
+      s.running = true; s.t1 = performance.now();
+      document.querySelector('#drop').setAttribute('visible', true);
+      this.ok('주입이 시작되었습니다. 실습 완료!', cur);
+    }
+    this.render();
+  },
+  dropCassette(cur) {
+    const c = document.querySelector('#cassette');
+    document.querySelector('#slot').setAttribute('ktext', 'border', '');
+    if (c.object3D.position.distanceTo(this.slotWorld()) < 0.14) {
+      if (!this.s.power) { this.bad('전원을 먼저 켠 뒤 장착하세요 (자가 점검 필요)', cur); c.object3D.position.copy(TRAY); this.render(); return; }
+      const p = this.slotWorld(); p.z += 0.016; c.object3D.position.copy(p);
+      this.s.cassette = true; this.ok('수액세트가 장착되었습니다', cur);
+    } else {
+      this.say('투입구(점선) 가까이 가져가서 놓으세요', '#8a5a00'); c.object3D.position.copy(TRAY);
+    }
+    this.render();
+  },
+  render() {
+    const s = this.s, st = this.step();
+    // pump screen
+    const scr = document.querySelector('#pscreen');
+    if (!s.power) scr.setAttribute('ktext', { text: '', sub: '', bg: '#10181a' });
+    else scr.setAttribute('ktext', { text: s.running ? `▶ ${s.rate} mL/h` : `${s.rate} mL/h`, sub: s.running ? '주입 중' : s.cassette ? '설정 대기' : '수액세트 없음', bg: s.running ? '#1d3b2e' : '#163027', color: '#7dffb2', size: 22 });
+    // guide panel
+    let txt = '실습 단계\n';
+    STEPS.forEach((x, i) => { txt += `${i < st ? '✔' : i === st ? '▶' : '○'} ${i + 1}. ${x[0]}\n`; });
+    let sub;
+    if (st < 4) sub = '지금 할 일: ' + STEPS[st][1];
+    else sub = `완료! 소요 시간 ${Math.round((s.t1 - s.t0) / 1000)}초 · 실수 ${s.mistakes}회`;
+    document.querySelector('#guide').setAttribute('ktext', { text: txt.trim(), sub });
+    // highlight ring
+    const hl = document.querySelector('#hl');
+    if (st < 4) {
+      const v = new THREE.Vector3(); document.querySelector(STEPS[st][2]).object3D.getWorldPosition(v);
+      hl.object3D.position.set(v.x, v.y, v.z + 0.02);
+      hl.setAttribute('radius-inner', st === 1 ? 0.11 : 0.032); hl.setAttribute('radius-outer', st === 1 ? 0.12 : 0.042);
+      hl.setAttribute('visible', true);
+    } else hl.setAttribute('visible', false);
+  }
+};
+
+// falling drop animation while running
+AFRAME.registerComponent('dripper', {
+  tick(t) { const d = document.querySelector('#drop'); if (!d.object3D.visible) return; d.object3D.position.y = 1.57 - ((t / 900) % 1) * 0.05; }
+});
+sceneEl.setAttribute('dripper', '');
+
+/* optional real 360 video: ?v360=https://.../video.mp4 */
+const v360 = new URLSearchParams(location.search).get('v360');
+if (v360) {
+  const vid = document.createElement('video');
+  Object.assign(vid, { id: 'v360', src: v360, loop: true, muted: true, crossOrigin: 'anonymous', playsInline: true });
+  document.querySelector('a-assets').appendChild(vid);
+  document.querySelector('#vsphereHolder').innerHTML = '<a-videosphere src="#v360"></a-videosphere>';
+  document.querySelector('#room').setAttribute('visible', false);
+  sceneEl.addEventListener('click', () => vid.play().catch(() => {}), { once: true });
+}
+
+document.querySelector('#helpBtn').addEventListener('click', e => {
+  const h = document.querySelector('#help'); h.classList.toggle('min');
+  e.target.textContent = h.classList.contains('min') ? '도움말 펼치기' : '도움말 접기';
+});
+sceneEl.addEventListener('enter-vr', () => document.querySelector('#help').style.display = 'none');
+sceneEl.addEventListener('exit-vr', () => document.querySelector('#help').style.display = '');
+
+function boot() { go(location.hash === '#train' ? 'train' : location.hash === '#space' ? 'space' : 'menu'); }
+if (sceneEl.hasLoaded) boot(); else sceneEl.addEventListener('loaded', boot);
+}
+</script>
+</body>
+</html>
