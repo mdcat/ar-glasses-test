@@ -389,6 +389,9 @@ AFRAME.registerComponent('grabbable', {
   },
   release() {
     if (!this.cursor) return;
+    const rc0 = this.cursor.components.raycaster;
+    if (rc0 && rc0.updateOriginDirection) rc0.updateOriginDirection();
+    this.tick(); // follow the very last ray position before deciding
     const cur = this.cursor; this.cursor = null;
     cur.removeEventListener('mouseup', this.onUp);
     const lc = document.querySelector('#cam').components['look-controls'];
