@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">mockup v0.9</div>
+<div id="ver">mockup v0.9.1</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -198,7 +198,7 @@ AFRAME.registerComponent('ktext', {
     this.canvas = document.createElement('canvas');
     this.tex = new THREE.CanvasTexture(this.canvas);
     this.tex.minFilter = THREE.LinearFilter; this.tex.generateMipmaps = false;
-    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true });
+    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, alphaTest: 0.03 }); // alphaTest drops the clear corners so they don't hide what's behind
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat);
     this.el.setObject3D('mesh', this.mesh);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.draw());
