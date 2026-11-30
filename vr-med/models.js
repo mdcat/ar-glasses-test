@@ -205,24 +205,19 @@ function buildTrainSet() {
   shadow(g, 0.5, 0.45, [0, 0.006, -0.82], 0.45);
   return g;
 }
-/* subtle honeycomb floor pattern (brand motif) */
-function buildHoneycomb() {
-  const g = new THREE.Group(), R = 0.32, geo = new THREE.RingGeometry(R - 0.012, R, 6, 1);
-  const m = new THREE.MeshBasicMaterial({ color: '#7fe0d4', transparent: true, opacity: 0.28, depthWrite: false });
-  const w = Math.sqrt(3) * R;
-  for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) {
-    const x = w * (q + r / 2), z = 1.5 * R * r, d = Math.hypot(x, z);
-    if (d > 2.6) continue;
-    const mesh = put(g, geo, d < 0.5 ? new THREE.MeshBasicMaterial({ color: '#7fe0d4', transparent: true, opacity: 0.6, depthWrite: false }) : m, [x, 0, z], [-Math.PI / 2, 0, Math.PI / 6]);
-    mesh.material.opacity = d < 0.5 ? 0.6 : 0.34 * (1 - d / 2.8) + 0.06;
-    if (d >= 0.5) mesh.material = mesh.material.clone();
-  }
+/* thin gradient ring on the menu floor (HIVELAB accent colours) */
+function buildGradRing() {
+  const tex = canvasTex(512, 8, (c, W, H) => { const g = c.createLinearGradient(0, 0, W, 0); ['#132FD9', '#B845F8', '#FB5EA6', '#B845F8', '#132FD9'].forEach((col, i) => g.addColorStop(i / 4, col)); c.fillStyle = g; c.fillRect(0, 0, W, H); });
+  const geo = new THREE.RingGeometry(1.2, 1.235, 96, 1), uv = geo.attributes.uv, pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.atan2(pos.getY(i), pos.getX(i)) / (Math.PI * 2) + 1) % 1, 0.5);
+  const g = new THREE.Group();
+  put(g, geo, new THREE.MeshBasicMaterial({ map: tex }), [0, 0, 0], [-Math.PI / 2, 0, 0]);
   return g;
 }
 AFRAME.registerComponent('model', {
   schema: { type: 'string' },
   init() {
-    const b = { honeycomb: buildHoneycomb, ward: buildWard, train: buildTrainSet, pump: () => buildPump(true) }[this.data];
+    const b = { gradring: buildGradRing, ward: buildWard, train: buildTrainSet, pump: () => buildPump(true) }[this.data];
     if (b) this.el.setObject3D('model', b());
   }
 });
