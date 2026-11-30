@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">mockup v0.8</div>
+<div id="ver">mockup v0.9</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   <a-entity id="s-menu" class="scene">
     <a-circle radius="4" rotation="-90 0 0" color="#1f4550" hide-on-enter-ar></a-circle>
     <a-ring radius-inner="1.2" radius-outer="1.24" rotation="-90 0 0" position="0 0.01 0" color="#7fe0d4"></a-ring>
-    <a-entity position="0 2.2 -2" ktext="text: 의료기기 VR 교육 체험; sub: 목업 데모 · 인퓨전 펌프 편; w: 1.8; h: 0.42; size: 64; bg: #0e2830; color: #ffffff"></a-entity>
+    <a-entity position="0 2.2 -2" ktext="text: 의료기기 VR 교육 체험; sub: 목업 데모 · 인퓨전 펌프 편; w: 1.8; h: 0.44; size: 60; bg: #0e2830; color: #ffffff; glass: 1"></a-entity>
     <a-entity class="clickable" position="0 1.73 -2" btn="go: space"
       ktext="text: ① 사용 공간 둘러보기; sub: 병실 환경 + 가이드 영상 시청; w: 1.3; h: 0.3; size: 46; bg: #138a7e"></a-entity>
     <a-entity class="clickable" position="0 1.38 -2" btn="go: train"
@@ -90,7 +90,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-entity class="clickable hs" position="-0.3 1.3 -1.55" hotspot="info: 펌프는 침상 옆 수액 거치대에 고정합니다. 환자 팔 높이보다 약간 높게, 화면이 간호사 쪽을 향하도록 설치하세요."></a-entity>
     <a-entity class="clickable hs" position="0.2 0.65 -3.3" hotspot="info: 전원 콘센트. 이동 시에는 배터리로 동작하지만, 병실에서는 항상 콘센트에 연결해 충전 상태를 유지하세요."></a-entity>
     <a-entity class="clickable hs" position="-2.3 1.9 -1.85" hotspot="info: 환자 모니터와 펌프 알람음이 섞이지 않도록 서로 1m 이상 떨어뜨려 두는 것을 권장합니다."></a-entity>
-    <a-entity id="hsPanel" position="0 2.3 -2.2" visible="false" ktext="text: ; w: 1.5; h: 0.34; size: 34; bg: #0e2830; align: left"></a-entity>
+    <a-entity id="hsPanel" position="0 2.3 -2.2" visible="false" ktext="text: ; w: 1.6; h: 0.4; size: 32; bg: #0e2830; align: left; glass: 1"></a-entity>
 
     <!-- guide video (canvas animation stands in for a real mp4) -->
     <a-entity position="1.55 1.55 -1.9" rotation="0 -35 0">
@@ -108,7 +108,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   <a-entity id="s-train" class="scene" visible="false">
     <a-circle radius="3" rotation="-90 0 0" color="#c9d1d3" material="roughness: 0.9" hide-on-enter-ar></a-circle>
     <a-entity model="train"></a-entity>
-    <a-entity position="0 1.69 -0.849" ktext="text: 생리식염수 500mL; w: 0.13; h: 0.03; size: 15; bg: #ffffff; color: #1f4550"></a-entity>
+    <a-entity position="0 1.69 -0.849" ktext="text: 생리식염수 500mL; w: 0.13; h: 0.045; size: 15; bg: #ffffff; color: #1f4550"></a-entity>
     <a-sphere id="drop" radius="0.005" position="0 1.56 -0.87" color="#7fc4e8" visible="false"></a-sphere>
 
     <!-- infusion pump -->
@@ -136,8 +136,8 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-ring id="hl" radius-inner="0.032" radius-outer="0.042" color="#ffd23f" material="shader: flat; transparent: true; opacity: 0.95"
       animation="property: scale; from: 1 1 1; to: 1.35 1.35 1.35; dir: alternate; loop: true; dur: 600; easing: easeInOutSine"></a-ring>
 
-    <a-entity id="banner" position="0 1.36 -0.74" ktext="text: 단계를 따라 조작해 보세요; w: 0.75; h: 0.1; size: 34; bg: #0e2830"></a-entity>
-    <a-entity id="guide" position="-0.78 1.3 -1.0" rotation="0 35 0" ktext="text: ; w: 0.62; h: 0.6; size: 30; bg: #0e2830; align: left"></a-entity>
+    <a-entity id="banner" position="0 1.37 -0.74" ktext="text: 단계를 따라 조작해 보세요; w: 0.8; h: 0.12; size: 32; bg: #0e2830; glass: 1"></a-entity>
+    <a-entity id="guide" position="-0.8 1.3 -1.02" rotation="0 35 0" ktext="text: ; w: 0.7; h: 0.52; size: 28; bg: #0e2830; align: left; glass: 1"></a-entity>
     <a-entity class="clickable" position="-0.9 0.92 -0.92" rotation="0 35 0" btn="go: menu" ktext="text: ◁ 메뉴; w: 0.22; h: 0.09; size: 28; bg: #3a5a63"></a-entity>
     <a-entity class="clickable" position="-0.66 0.92 -1.09" rotation="0 35 0" btn="action: reset" ktext="text: ↺ 다시 하기; w: 0.3; h: 0.09; size: 28; bg: #3a5a63"></a-entity>
   </a-entity>
@@ -193,7 +193,7 @@ function rr(ctx, x, y, w, h, r) {
 /* Text panel drawn on a canvas so Korean renders everywhere (A-Frame's built-in fonts lack Hangul). */
 AFRAME.registerComponent('ktext', {
   schema: { text: {default: ''}, sub: {default: ''}, w: {default: 1}, h: {default: 0.2}, size: {default: 32},
-    bg: {default: '#0e2830'}, color: {default: '#ffffff'}, align: {default: 'center'}, dash: {default: 0}, border: {default: ''} },
+    bg: {default: '#0e2830'}, color: {default: '#ffffff'}, align: {default: 'center'}, dash: {default: 0}, border: {default: ''}, glass: {default: 0} },
   init() {
     this.canvas = document.createElement('canvas');
     this.tex = new THREE.CanvasTexture(this.canvas);
@@ -213,11 +213,16 @@ AFRAME.registerComponent('ktext', {
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, W, H);
     if (d.bg !== 'transparent') {
-      ctx.fillStyle = d.bg; rr(ctx, 0, 0, W, H, Math.min(W, H) * 0.14); ctx.fill();
+      const rad = Math.min(0.012 * PPM * k, Math.min(W, H) * 0.2); // ~1.2 cm corners
+      ctx.fillStyle = d.bg; ctx.globalAlpha = d.glass ? 0.8 : 1; rr(ctx, 0, 0, W, H, rad); ctx.fill(); ctx.globalAlpha = 1;
+      if (d.glass) { // screen frame: thin light rim + inner hairline
+        ctx.strokeStyle = 'rgba(170,235,228,0.85)'; ctx.lineWidth = 6 * k; rr(ctx, 3 * k, 3 * k, W - 6 * k, H - 6 * k, rad); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2 * k; rr(ctx, 14 * k, 14 * k, W - 28 * k, H - 28 * k, Math.max(rad - 10 * k, 2)); ctx.stroke();
+      }
     }
-    if (d.border) { ctx.strokeStyle = d.border; ctx.lineWidth = 10 * k; rr(ctx, 5, 5, W - 10, H - 10, Math.min(W, H) * 0.12); ctx.stroke(); }
+    if (d.border) { ctx.strokeStyle = d.border; ctx.lineWidth = 10 * k; rr(ctx, 5, 5, W - 10, H - 10, Math.min(0.01 * PPM * k, Math.min(W, H) * 0.2)); ctx.stroke(); }
     if (d.dash) { ctx.setLineDash([16, 10]); ctx.strokeStyle = '#7b9094'; ctx.lineWidth = 5; rr(ctx, 4, 4, W - 8, H - 8, 10); ctx.stroke(); ctx.setLineDash([]); }
-    const size = d.size * k, sub = size * 0.72, pad = Math.min(size * 0.6, W * 0.06);
+    const size = d.size * k, sub = size * 0.72, pad = d.glass ? Math.max(size * 1.1, Math.min(W, H) * 0.08) : Math.min(size * 0.6, W * 0.06);
     ctx.font = `700 ${size}px ${FONT}`;
     const lines = d.text ? wrap(ctx, d.text, W - pad * 2) : [];
     ctx.font = `400 ${sub}px ${FONT}`;
