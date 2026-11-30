@@ -15,6 +15,10 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
 #help b{color:#7fe0d4}#help button{margin-top:6px;background:none;border:1px solid #7fe0d4;color:#7fe0d4;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
 #help.min p{display:none}
+#enter{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:11;text-align:center;background:rgba(14,40,48,.92);color:#fff;padding:22px 26px;border-radius:14px;max-width:86vw}
+#enter button{font:700 22px "Noto Sans KR",sans-serif;background:#138a7e;color:#fff;border:0;border-radius:10px;padding:16px 28px;cursor:pointer;min-height:44px}
+#enter .skip{display:block;margin:12px auto 0;background:none;border:0;color:#a9cfd0;font:14px "Noto Sans KR",sans-serif;cursor:pointer;text-decoration:underline}
+#enter p{margin:10px 0 0;font-size:14px;color:#cfe3e4;line-height:1.5}
 #ver{position:fixed;right:12px;top:10px;z-index:10;color:#fff;opacity:.6;font-size:12px}
 </style>
 </head>
@@ -22,7 +26,8 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <div id="help"><p><b>PC 미리보기</b>: 마우스로 끌어서 둘러보기, 클릭으로 버튼 누르기, 카세트는 누른 채로 끌어서 옮기기. WASD로 이동.<br>
 <b>VR(오큘러스 퀘스트)</b>: 오른쪽 아래 <b>VR</b> 버튼 → 컨트롤러 레이저로 가리키고 <b>트리거</b>로 누르기·잡기.</p>
 <button id="helpBtn" type="button">도움말 접기</button></div>
-<div id="ver">mockup v0.1</div>
+<div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
+<div id="ver">mockup v0.2</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -527,7 +532,22 @@ document.querySelector('#helpBtn').addEventListener('click', e => {
   const h = document.querySelector('#help'); h.classList.toggle('min');
   e.target.textContent = h.classList.contains('min') ? '도움말 펼치기' : '도움말 접기';
 });
-sceneEl.addEventListener('enter-vr', () => document.querySelector('#help').style.display = 'none');
+sceneEl.addEventListener('enter-vr', () => { document.querySelector('#help').style.display = 'none'; document.querySelector('#enter').style.display = 'none'; });
+const enterBox = document.querySelector('#enter'), xrMsg = document.querySelector('#xrMsg'), enterBtn = document.querySelector('#enterBtn');
+document.querySelector('#skipBtn').addEventListener('click', () => enterBox.style.display = 'none');
+if (!navigator.xr) {
+  xrMsg.textContent = location.protocol !== 'https:' ? 'HTTPS 주소가 아니라서 VR 모드를 쓸 수 없습니다.' : '이 브라우저는 WebXR(VR 모드)을 지원하지 않습니다. 오큘러스 Go 또는 오래된 브라우저일 수 있어요.';
+  enterBtn.disabled = true; enterBtn.style.opacity = .5;
+} else {
+  navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+    if (!ok) xrMsg.textContent = '이 기기에서는 VR 모드가 지원되지 않습니다. PC라면 화면 미리보기로 보세요.';
+  }).catch(() => {});
+}
+enterBtn.addEventListener('click', () => {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  const r = sceneEl.enterVR();
+  if (r && r.catch) r.catch(err => { xrMsg.textContent = 'VR 진입 실패: ' + (err && err.message || err); });
+});
 sceneEl.addEventListener('exit-vr', () => document.querySelector('#help').style.display = '');
 
 function boot() { go(location.hash === '#train' ? 'train' : location.hash === '#space' ? 'space' : 'menu'); }
