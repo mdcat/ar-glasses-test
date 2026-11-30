@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">mockup v0.9.3</div>
+<div id="ver">mockup v0.9.4</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   <a-entity id="s-menu" class="scene">
     <a-circle radius="4" rotation="-90 0 0" color="#1f4550" hide-on-enter-ar></a-circle>
     <a-ring radius-inner="1.2" radius-outer="1.24" rotation="-90 0 0" position="0 0.01 0" color="#7fe0d4"></a-ring>
-    <a-entity position="0 2.2 -2" ktext="text: Hivelab VR 목업; sub: 체험; w: 1.8; h: 0.44; size: 60; bg: #0e2830; color: #ffffff; glass: 1"></a-entity>
+    <a-entity position="0 2.2 -2" ktext="text: Hivelab VR 목업; sub: VR 영상 시청 및 컨트롤러 조작 구현; w: 1.8; h: 0.44; size: 60; bg: #0e2830; color: #ffffff; glass: 1"></a-entity>
     <a-entity class="clickable" position="0 1.73 -2" btn="go: space"
       ktext="text: ① 사용 공간 둘러보기; sub: 병실 환경 + 가이드 영상 시청; w: 1.3; h: 0.3; size: 46; bg: #138a7e"></a-entity>
     <a-entity class="clickable" position="0 1.38 -2" btn="go: train"
