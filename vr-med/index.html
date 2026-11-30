@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">mockup v0.7</div>
+<div id="ver">mockup v0.8</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -38,8 +38,10 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <video id="vSphere" src="media/sample-360.mp4" loop playsinline webkit-playsinline preload="metadata" crossorigin="anonymous"></video>
   </a-assets>
 
-  <a-entity light="type: ambient; intensity: 0.75; color: #ffffff"></a-entity>
-  <a-entity light="type: directional; intensity: 0.6" position="1 3 2"></a-entity>
+  <a-entity light="type: hemisphere; color: #ffffff; groundColor: #9aa6a3; intensity: 0.6"></a-entity>
+  <a-entity light="type: ambient; intensity: 0.2; color: #ffffff"></a-entity>
+  <a-entity light="type: directional; intensity: 0.55" position="1 3 2"></a-entity>
+  <a-entity light="type: directional; intensity: 0.2" position="-2 2 -1"></a-entity>
 
   <a-entity id="rig">
     <a-camera id="cam" position="0 1.6 0" near="0.05" far="1000" wasd-controls="acceleration: 20"></a-camera>
@@ -72,40 +74,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 
   <!-- ========== 2. SPACE (ward room) ========== -->
   <a-entity id="s-space" class="scene" visible="false">
-    <a-entity id="room" hide-on-enter-ar>
-      <a-plane width="6.96" height="6.96" position="0 0.01 0" rotation="-90 0 0" color="#cfd6d9"></a-plane>
-      <a-box width="7" height="3" depth="7" position="0 1.5 0" material="side: back; color: #eef3f2"></a-box>
-      <a-box width="7" height="0.12" depth="0.02" position="0 0.07 -3.46" color="#9fb3b6"></a-box>
-      <!-- window -->
-      <a-plane width="1.8" height="1.1" position="-1.2 1.7 -3.45" color="#bfe3f5"></a-plane>
-      <a-plane width="0.04" height="1.1" position="-1.2 1.7 -3.42" color="#ffffff"></a-plane>
-      <!-- bed -->
-      <a-entity position="-1.25 0 -1.9" rotation="0 90 0">
-        <a-box width="2" height="0.12" depth="0.95" position="0 0.55 0" color="#ffffff"></a-box>
-        <a-box width="2" height="0.35" depth="0.9" position="0 0.3 0" color="#8aa0a6"></a-box>
-        <a-box width="0.06" height="0.6" depth="0.95" position="-1 0.8 0" color="#5b7c84"></a-box>
-        <a-box width="0.5" height="0.1" depth="0.6" position="-0.7 0.66 0" color="#dfe9f1"></a-box>
-        <a-box width="1.2" height="0.05" depth="0.92" position="0.3 0.63 0" color="#9cc7d6"></a-box>
-      </a-entity>
-      <!-- IV pole + pump next to bed -->
-      <a-entity position="-0.6 0 -1.7">
-        <a-cylinder radius="0.015" height="1.9" position="0 0.95 0" color="#b8c2c6"></a-cylinder>
-        <a-cylinder radius="0.25" height="0.04" position="0 0.06 0" color="#5b6b70"></a-cylinder>
-        <a-box width="0.3" height="0.24" depth="0.14" position="0 1.1 0.07" color="#f6f8f9"></a-box>
-        <a-plane width="0.16" height="0.07" position="-0.04 1.15 0.15" color="#2a4a3a"></a-plane>
-        <a-box width="0.16" height="0.26" depth="0.04" position="0 1.75 0.03" material="color: #cfeaf7; opacity: 0.75; transparent: true"></a-box>
-      </a-entity>
-      <!-- patient monitor -->
-      <a-entity position="-2.4 0 -2.6">
-        <a-cylinder radius="0.02" height="1.4" position="0 0.7 0" color="#7b8a8f"></a-cylinder>
-        <a-box width="0.45" height="0.32" depth="0.08" position="0 1.55 0" color="#2b3437"></a-box>
-        <a-plane width="0.4" height="0.26" position="0 1.55 0.05" color="#06251d"></a-plane>
-      </a-entity>
-      <!-- outlet -->
-      <a-box width="0.12" height="0.08" depth="0.02" position="0.2 0.45 -3.46" color="#ffffff"></a-box>
-      <!-- door -->
-      <a-plane width="1.1" height="2.1" position="3.45 1.06 0.5" rotation="0 -90 0" color="#b9a58d"></a-plane>
-    </a-entity>
+    <a-entity id="room" hide-on-enter-ar model="ward"></a-entity>
 
     <!-- wall TV on the left wall -->
     <a-entity id="wallTV" position="-3.44 1.6 -0.4" rotation="0 90 0">
@@ -120,7 +89,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <!-- hotspots -->
     <a-entity class="clickable hs" position="-0.3 1.3 -1.55" hotspot="info: 펌프는 침상 옆 수액 거치대에 고정합니다. 환자 팔 높이보다 약간 높게, 화면이 간호사 쪽을 향하도록 설치하세요."></a-entity>
     <a-entity class="clickable hs" position="0.2 0.65 -3.3" hotspot="info: 전원 콘센트. 이동 시에는 배터리로 동작하지만, 병실에서는 항상 콘센트에 연결해 충전 상태를 유지하세요."></a-entity>
-    <a-entity class="clickable hs" position="-2.4 1.95 -2.5" hotspot="info: 환자 모니터와 펌프 알람음이 섞이지 않도록 서로 1m 이상 떨어뜨려 두는 것을 권장합니다."></a-entity>
+    <a-entity class="clickable hs" position="-2.3 1.9 -1.85" hotspot="info: 환자 모니터와 펌프 알람음이 섞이지 않도록 서로 1m 이상 떨어뜨려 두는 것을 권장합니다."></a-entity>
     <a-entity id="hsPanel" position="0 2.3 -2.2" visible="false" ktext="text: ; w: 1.5; h: 0.34; size: 34; bg: #0e2830; align: left"></a-entity>
 
     <!-- guide video (canvas animation stands in for a real mp4) -->
@@ -137,43 +106,31 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 
   <!-- ========== 3. TRAINING ========== -->
   <a-entity id="s-train" class="scene" visible="false">
-    <a-circle radius="3" rotation="-90 0 0" color="#d5dcdf" hide-on-enter-ar></a-circle>
-    <a-entity id="pole" position="0 0 -0.85">
-      <a-cylinder radius="0.015" height="1.95" position="0 0.975 0" color="#b8c2c6"></a-cylinder>
-      <a-cylinder radius="0.25" height="0.04" position="0 0.04 0" color="#5b6b70"></a-cylinder>
-      <a-box width="0.18" height="0.28" depth="0.05" position="0 1.72 0.03" material="color: #cfeaf7; opacity: 0.75; transparent: true"></a-box>
-      <a-entity position="0 1.62 0.062" ktext="text: 생리식염수 500mL; w: 0.15; h: 0.04; size: 22; bg: #ffffff; color: #1f4550"></a-entity>
-      <a-cylinder radius="0.012" height="0.06" position="0 1.55 0.03" material="color: #e8f4fa; opacity: 0.8; transparent: true"></a-cylinder>
-      <a-sphere id="drop" radius="0.006" position="0 1.57 0.03" color="#7fc4e8" visible="false"></a-sphere>
-      <a-cylinder radius="0.003" height="0.25" position="0 1.4 0.03" color="#e6eef1"></a-cylinder>
-    </a-entity>
+    <a-circle radius="3" rotation="-90 0 0" color="#c9d1d3" material="roughness: 0.9" hide-on-enter-ar></a-circle>
+    <a-entity model="train"></a-entity>
+    <a-entity position="0 1.69 -0.849" ktext="text: 생리식염수 500mL; w: 0.13; h: 0.03; size: 15; bg: #ffffff; color: #1f4550"></a-entity>
+    <a-sphere id="drop" radius="0.005" position="0 1.56 -0.87" color="#7fc4e8" visible="false"></a-sphere>
 
     <!-- infusion pump -->
     <a-entity id="pump" position="0 1.12 -0.78">
-      <a-box width="0.34" height="0.28" depth="0.14" color="#f6f8f9"></a-box>
-      <a-box width="0.346" height="0.03" depth="0.146" position="0 0.125 0" color="#138a7e"></a-box>
-      <a-entity id="pscreen" position="-0.045 0.05 0.075" ktext="text: ; w: 0.2; h: 0.1; size: 30; bg: #10181a; color: #3a4a4c"></a-entity>
-      <a-entity id="slot" position="-0.045 -0.085 0.075" ktext="text: 수액세트 투입구; w: 0.2; h: 0.06; size: 22; bg: #e3eaec; color: #6a7c80; dash: 1"></a-entity>
+      <a-entity model="pump"></a-entity>
+      <a-entity id="pscreen" position="-0.045 0.05 0.079" ktext="text: ; w: 0.2; h: 0.1; size: 30; bg: #10181a; color: #3a4a4c"></a-entity>
+      <a-entity id="slot" position="-0.045 -0.085 0.079" ktext="text: 수액세트 투입구; w: 0.2; h: 0.06; size: 22; bg: #e3eaec; color: #6a7c80; dash: 1"></a-entity>
 
       <a-cylinder id="btnPower" class="clickable" pbtn="act: power" radius="0.022" height="0.016" rotation="90 0 0" position="0.12 0.07 0.075" color="#2fa35a"></a-cylinder>
-      <a-entity position="0.12 0.033 0.075" ktext="text: 전원; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
+      <a-entity position="0.12 0.033 0.078" ktext="text: 전원; w: 0.06; h: 0.022; size: 18; bg: #e6ecee; color: #33494e"></a-entity>
       <a-cylinder id="btnUp" class="clickable" pbtn="act: up" radius="0.02" height="0.016" rotation="90 0 0" position="0.075 -0.02 0.075" color="#5d7177"></a-cylinder>
       <a-entity position="0.075 -0.02 0.087" ktext="text: ▲; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
       <a-cylinder id="btnDown" class="clickable" pbtn="act: down" radius="0.02" height="0.016" rotation="90 0 0" position="0.075 -0.075 0.075" color="#5d7177"></a-cylinder>
       <a-entity position="0.075 -0.075 0.087" ktext="text: ▼; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
       <a-cylinder id="btnStart" class="clickable" pbtn="act: start" radius="0.022" height="0.016" rotation="90 0 0" position="0.135 -0.05 0.075" color="#1f6fa8"></a-cylinder>
-      <a-entity position="0.135 -0.087 0.075" ktext="text: 시작; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
+      <a-entity position="0.135 -0.087 0.078" ktext="text: 시작; w: 0.06; h: 0.022; size: 18; bg: #e6ecee; color: #33494e"></a-entity>
     </a-entity>
 
-    <!-- tray table + cassette -->
-    <a-entity position="0.5 0 -0.6">
-      <a-box width="0.5" height="0.03" depth="0.35" position="0 0.85 0" color="#c9d3d6"></a-box>
-      <a-cylinder radius="0.02" height="0.85" position="0 0.425 0" color="#8b9a9f"></a-cylinder>
-    </a-entity>
-    <a-entity id="cassette" class="clickable" grabbable position="0.5 0.89 -0.6"
-      geometry="primitive: box; width: 0.18; height: 0.05; depth: 0.03" material="color: #2f7fd0">
-      <a-cylinder radius="0.004" height="0.12" position="-0.12 0 0" rotation="0 0 90" color="#e6eef1"></a-cylinder>
-      <a-cylinder radius="0.004" height="0.12" position="0.12 0 0" rotation="0 0 90" color="#e6eef1"></a-cylinder>
+    <a-entity id="cassette" class="clickable" grabbable position="0.5 0.89 -0.6" rmesh="w: 0.18; h: 0.05; d: 0.03; r: 0.008; color: #2f7fd0">
+      <a-plane width="0.08" height="0.026" position="-0.03 0 0.0155" material="color: #cfe8f7; roughness: 0.1; opacity: 0.8; transparent: true"></a-plane>
+      <a-cylinder radius="0.004" height="0.12" position="-0.15 0 0" rotation="0 0 90" color="#e6eef1"></a-cylinder>
+      <a-cylinder radius="0.004" height="0.12" position="0.15 0 0" rotation="0 0 90" color="#e6eef1"></a-cylinder>
     </a-entity>
 
     <a-ring id="hl" radius-inner="0.032" radius-outer="0.042" color="#ffd23f" material="shader: flat; transparent: true; opacity: 0.95"
@@ -204,6 +161,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   </a-entity>
 </a-scene>
 
+<script src="models.js"></script>
 <script>
 {
 const FONT = '"Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -559,7 +517,7 @@ const Train = {
 
 // falling drop animation while running
 AFRAME.registerComponent('dripper', {
-  tick(t) { const d = document.querySelector('#drop'); if (!d.object3D.visible) return; d.object3D.position.y = 1.57 - ((t / 900) % 1) * 0.05; }
+  tick(t) { const d = document.querySelector('#drop'); if (!d.object3D.visible) return; d.object3D.position.y = 1.562 - ((t / 900) % 1) * 0.04; }
 });
 sceneEl.setAttribute('dripper', '');
 
