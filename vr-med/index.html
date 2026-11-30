@@ -24,10 +24,10 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 </head>
 <body>
 <div id="help"><p><b>PC 미리보기</b>: 마우스로 끌어서 둘러보기, 클릭으로 버튼 누르기, 카세트는 누른 채로 끌어서 옮기기. WASD로 이동.<br>
-<b>VR(오큘러스 퀘스트)</b>: 오른쪽 아래 <b>VR</b> 버튼 → 컨트롤러 레이저로 가리키고 <b>트리거</b>로 누르기·잡기.</p>
+<b>VR(오큘러스 퀘스트)</b>: <b>VR로 들어가기</b> → 레이저로 가리키고 <b>트리거</b>로 누르기·잡기. <b>왼쪽 스틱</b>으로 이동, <b>오른쪽 스틱</b> 좌우로 회전.</p>
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
-<div id="ver">mockup v0.4</div>
+<div id="ver">mockup v0.5</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   <a-entity light="type: directional; intensity: 0.6" position="1 3 2"></a-entity>
 
   <a-entity id="rig">
-    <a-camera id="cam" position="0 1.6 0" wasd-controls="acceleration: 20"></a-camera>
+    <a-camera id="cam" position="0 1.6 0" near="0.05" far="1000" wasd-controls="acceleration: 20"></a-camera>
     <a-entity id="handL" laser-controls="hand: left" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4"></a-entity>
     <a-entity id="handR" laser-controls="hand: right" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4"></a-entity>
   </a-entity>
@@ -59,18 +59,18 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-entity class="clickable" position="0 1.03 -2" btn="go: video"
       ktext="text: ③ 영상 확인; sub: 사용 안내 영상 · 360° VR 영상; w: 1.3; h: 0.3; size: 46; bg: #6a4c93"></a-entity>
     <a-entity id="vrExitMenu" class="clickable" btn="action: exitvr" position="0 0.62 -2" visible="false" ktext="text: VR 나가기 (브라우저로 돌아가기); w: 0.9; h: 0.14; size: 34; bg: #8a3b33"></a-entity>
-    <a-entity position="0 0.8 -2" ktext="text: 레이저로 가리키고 트리거를 당기세요 (PC는 클릭); w: 1.3; h: 0.1; size: 30; bg: transparent; color: #a9cfd0"></a-entity>
+    <a-entity position="0 0.8 -2" ktext="text: 레이저+트리거로 선택 · 왼쪽 스틱으로 앞뒤 이동 · 오른쪽 스틱으로 회전; w: 1.3; h: 0.1; size: 30; bg: transparent; color: #a9cfd0"></a-entity>
   </a-entity>
 
   <!-- ========== 2. SPACE (ward room) ========== -->
   <a-entity id="s-space" class="scene" visible="false">
     <a-entity id="room">
-      <a-plane width="7" height="7" rotation="-90 0 0" color="#cfd6d9"></a-plane>
+      <a-plane width="6.96" height="6.96" position="0 0.01 0" rotation="-90 0 0" color="#cfd6d9"></a-plane>
       <a-box width="7" height="3" depth="7" position="0 1.5 0" material="side: back; color: #eef3f2"></a-box>
-      <a-box width="7" height="0.12" depth="0.02" position="0 0.06 -3.48" color="#9fb3b6"></a-box>
+      <a-box width="7" height="0.12" depth="0.02" position="0 0.07 -3.46" color="#9fb3b6"></a-box>
       <!-- window -->
-      <a-plane width="1.8" height="1.1" position="-1.2 1.7 -3.48" color="#bfe3f5"></a-plane>
-      <a-plane width="0.04" height="1.1" position="-1.2 1.7 -3.47" color="#ffffff"></a-plane>
+      <a-plane width="1.8" height="1.1" position="-1.2 1.7 -3.45" color="#bfe3f5"></a-plane>
+      <a-plane width="0.04" height="1.1" position="-1.2 1.7 -3.42" color="#ffffff"></a-plane>
       <!-- bed -->
       <a-entity position="-1.25 0 -1.9" rotation="0 90 0">
         <a-box width="2" height="0.12" depth="0.95" position="0 0.55 0" color="#ffffff"></a-box>
@@ -84,26 +84,26 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
         <a-cylinder radius="0.015" height="1.9" position="0 0.95 0" color="#b8c2c6"></a-cylinder>
         <a-cylinder radius="0.25" height="0.04" position="0 0.06 0" color="#5b6b70"></a-cylinder>
         <a-box width="0.3" height="0.24" depth="0.14" position="0 1.1 0.07" color="#f6f8f9"></a-box>
-        <a-plane width="0.16" height="0.07" position="-0.04 1.15 0.141" color="#2a4a3a"></a-plane>
+        <a-plane width="0.16" height="0.07" position="-0.04 1.15 0.15" color="#2a4a3a"></a-plane>
         <a-box width="0.16" height="0.26" depth="0.04" position="0 1.75 0.03" material="color: #cfeaf7; opacity: 0.75; transparent: true"></a-box>
       </a-entity>
       <!-- patient monitor -->
       <a-entity position="-2.4 0 -2.6">
         <a-cylinder radius="0.02" height="1.4" position="0 0.7 0" color="#7b8a8f"></a-cylinder>
         <a-box width="0.45" height="0.32" depth="0.08" position="0 1.55 0" color="#2b3437"></a-box>
-        <a-plane width="0.4" height="0.26" position="0 1.55 0.041" color="#06251d"></a-plane>
+        <a-plane width="0.4" height="0.26" position="0 1.55 0.05" color="#06251d"></a-plane>
       </a-entity>
       <!-- outlet -->
-      <a-box width="0.12" height="0.08" depth="0.02" position="0.2 0.45 -3.48" color="#ffffff"></a-box>
+      <a-box width="0.12" height="0.08" depth="0.02" position="0.2 0.45 -3.46" color="#ffffff"></a-box>
       <!-- door -->
-      <a-plane width="1.1" height="2.1" position="3.48 1.05 0.5" rotation="0 -90 0" color="#b9a58d"></a-plane>
+      <a-plane width="1.1" height="2.1" position="3.45 1.06 0.5" rotation="0 -90 0" color="#b9a58d"></a-plane>
     </a-entity>
 
     <!-- wall TV on the left wall -->
     <a-entity id="wallTV" position="-3.44 1.6 -0.4" rotation="0 90 0">
       <a-box width="2.5" height="1.48" depth="0.06" position="0 0 -0.03" color="#15191b"></a-box>
-      <a-plane id="tvScreen" class="clickable" btn="action: tvplay" width="2.36" height="1.33" position="0 0 0.002" material="shader: flat; src: #vGuide"></a-plane>
-      <a-entity id="tvOverlay" position="0 0 0.006" ktext="text: ▶ 사용 안내 영상; sub: 화면이나 아래 재생 버튼을 누르세요; w: 1.0; h: 0.3; size: 44; bg: rgba(0,0,0,0.6)"></a-entity>
+      <a-plane id="tvScreen" class="clickable" btn="action: tvplay" width="2.36" height="1.33" position="0 0 0.02" material="shader: flat; src: #vGuide"></a-plane>
+      <a-entity id="tvOverlay" position="0 0 0.05" ktext="text: ▶ 사용 안내 영상; sub: 화면이나 아래 재생 버튼을 누르세요; w: 1.0; h: 0.3; size: 44; bg: rgba(0,0,0,0.6)"></a-entity>
       <a-entity class="clickable" position="-0.82 -0.92 0" btn="action: tvplay" ktext="text: ▶ 재생 / 일시정지; w: 0.76; h: 0.2; size: 46; bg: #138a7e"></a-entity>
       <a-entity class="clickable" position="0.0 -0.92 0" btn="action: tv360" ktext="text: 360° VR 영상으로; w: 0.8; h: 0.2; size: 46; bg: #6a4c93"></a-entity>
       <a-entity class="clickable" position="0.82 -0.92 0" btn="action: youtube" ktext="text: 유튜브에서 보기 ↗; w: 0.76; h: 0.2; size: 46; bg: #3a5a63"></a-entity>
@@ -117,7 +117,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 
     <!-- guide video (canvas animation stands in for a real mp4) -->
     <a-entity position="1.55 1.55 -1.9" rotation="0 -35 0">
-      <a-plane width="1.32" height="0.82" position="0 0 -0.01" color="#1b2a30"></a-plane>
+      <a-plane width="1.32" height="0.82" position="0 0 -0.04" color="#1b2a30"></a-plane>
       <a-entity id="guideVideo" guidevideo></a-entity>
       <a-entity class="clickable" position="-0.25 -0.55 0" btn="action: vplay" ktext="text: ▶ 재생 / 일시정지; w: 0.6; h: 0.13; size: 34; bg: #138a7e"></a-entity>
       <a-entity class="clickable" position="0.35 -0.55 0" btn="action: vnext" ktext="text: 다음 장면 ▷; w: 0.45; h: 0.13; size: 34; bg: #3a5a63"></a-entity>
@@ -134,7 +134,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
       <a-cylinder radius="0.015" height="1.95" position="0 0.975 0" color="#b8c2c6"></a-cylinder>
       <a-cylinder radius="0.25" height="0.04" position="0 0.04 0" color="#5b6b70"></a-cylinder>
       <a-box width="0.18" height="0.28" depth="0.05" position="0 1.72 0.03" material="color: #cfeaf7; opacity: 0.75; transparent: true"></a-box>
-      <a-entity position="0 1.62 0.03" ktext="text: 생리식염수 500mL; w: 0.15; h: 0.04; size: 22; bg: #ffffff; color: #1f4550"></a-entity>
+      <a-entity position="0 1.62 0.062" ktext="text: 생리식염수 500mL; w: 0.15; h: 0.04; size: 22; bg: #ffffff; color: #1f4550"></a-entity>
       <a-cylinder radius="0.012" height="0.06" position="0 1.55 0.03" material="color: #e8f4fa; opacity: 0.8; transparent: true"></a-cylinder>
       <a-sphere id="drop" radius="0.006" position="0 1.57 0.03" color="#7fc4e8" visible="false"></a-sphere>
       <a-cylinder radius="0.003" height="0.25" position="0 1.4 0.03" color="#e6eef1"></a-cylinder>
@@ -143,18 +143,18 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <!-- infusion pump -->
     <a-entity id="pump" position="0 1.12 -0.78">
       <a-box width="0.34" height="0.28" depth="0.14" color="#f6f8f9"></a-box>
-      <a-box width="0.34" height="0.03" depth="0.142" position="0 0.125 0" color="#138a7e"></a-box>
-      <a-entity id="pscreen" position="-0.045 0.05 0.071" ktext="text: ; w: 0.2; h: 0.1; size: 30; bg: #10181a; color: #3a4a4c"></a-entity>
-      <a-entity id="slot" position="-0.045 -0.085 0.071" ktext="text: 수액세트 투입구; w: 0.2; h: 0.06; size: 22; bg: #e3eaec; color: #6a7c80; dash: 1"></a-entity>
+      <a-box width="0.346" height="0.03" depth="0.146" position="0 0.125 0" color="#138a7e"></a-box>
+      <a-entity id="pscreen" position="-0.045 0.05 0.075" ktext="text: ; w: 0.2; h: 0.1; size: 30; bg: #10181a; color: #3a4a4c"></a-entity>
+      <a-entity id="slot" position="-0.045 -0.085 0.075" ktext="text: 수액세트 투입구; w: 0.2; h: 0.06; size: 22; bg: #e3eaec; color: #6a7c80; dash: 1"></a-entity>
 
       <a-cylinder id="btnPower" class="clickable" pbtn="act: power" radius="0.022" height="0.016" rotation="90 0 0" position="0.12 0.07 0.075" color="#2fa35a"></a-cylinder>
-      <a-entity position="0.12 0.033 0.071" ktext="text: 전원; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
+      <a-entity position="0.12 0.033 0.075" ktext="text: 전원; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
       <a-cylinder id="btnUp" class="clickable" pbtn="act: up" radius="0.02" height="0.016" rotation="90 0 0" position="0.075 -0.02 0.075" color="#5d7177"></a-cylinder>
-      <a-entity position="0.075 -0.02 0.0845" ktext="text: ▲; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
+      <a-entity position="0.075 -0.02 0.087" ktext="text: ▲; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
       <a-cylinder id="btnDown" class="clickable" pbtn="act: down" radius="0.02" height="0.016" rotation="90 0 0" position="0.075 -0.075 0.075" color="#5d7177"></a-cylinder>
-      <a-entity position="0.075 -0.075 0.0845" ktext="text: ▼; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
+      <a-entity position="0.075 -0.075 0.087" ktext="text: ▼; w: 0.03; h: 0.03; size: 26; bg: transparent; color: #ffffff"></a-entity>
       <a-cylinder id="btnStart" class="clickable" pbtn="act: start" radius="0.022" height="0.016" rotation="90 0 0" position="0.135 -0.05 0.075" color="#1f6fa8"></a-cylinder>
-      <a-entity position="0.135 -0.087 0.071" ktext="text: 시작; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
+      <a-entity position="0.135 -0.087 0.075" ktext="text: 시작; w: 0.07; h: 0.024; size: 18; bg: #f6f8f9; color: #33494e"></a-entity>
     </a-entity>
 
     <!-- tray table + cassette -->
@@ -181,7 +181,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-entity id="cinema">
       <a-circle radius="4" rotation="-90 0 0" color="#121a1e"></a-circle>
       <a-box width="3.4" height="1.98" depth="0.06" position="0 1.75 -3.03" color="#050708"></a-box>
-      <a-plane id="cineScreen" width="3.2" height="1.8" position="0 1.75 -3" material="shader: flat; src: #vGuide"></a-plane>
+      <a-plane id="cineScreen" width="3.2" height="1.8" position="0 1.75 -2.97" material="shader: flat; src: #vGuide"></a-plane>
       <a-entity position="0 2.98 -3" ktext="text: 영상 확인; sub: 아래에서 재생할 영상을 고르세요; w: 2.4; h: 0.45; size: 90; bg: transparent"></a-entity>
       <a-entity id="vlist" position="0 0 0"></a-entity>
       <a-entity class="clickable" position="-1.2 0.62 -1.6" rotation="-25 0 0" btn="go: menu" ktext="text: ◁ 메뉴; w: 0.4; h: 0.14; size: 36; bg: #3a5a63"></a-entity>
@@ -297,6 +297,7 @@ function haptic(cursorEl, strength, ms) {
 /* ---------- scenes ---------- */
 const sceneEl = document.querySelector('a-scene');
 const SKY = { menu: '#16323b', space: '#eef3f2', train: '#e9eff1', video: '#06090b' };
+const START_Z = { train: 0.35, space: 0.5, video: 0.3 }; // start a little further back
 function refreshRays() {
   document.querySelectorAll('[raycaster]').forEach(el => { const r = el.components.raycaster; if (r) r.refreshObjects(); });
 }
@@ -308,8 +309,8 @@ function go(name) {
   });
   document.querySelector('#sky').setAttribute('color', SKY[name]);
   const cam = document.querySelector('#cam'), rig = document.querySelector('#rig');
-  rig.object3D.position.set(0, 0, 0);
-  if (!sceneEl.is('vr-mode')) { cam.object3D.position.set(0, 1.6, name === 'train' ? 0.3 : 0); }
+  rig.object3D.position.set(0, 0, START_Z[name] || 0); rig.object3D.rotation.set(0, 0, 0);
+  if (!sceneEl.is('vr-mode')) { cam.object3D.position.set(0, 1.6, 0); }
   const lc = cam.components['look-controls'];
   if (lc) { lc.pitchObject.rotation.x = name === 'train' ? -0.35 : 0; lc.yawObject.rotation.y = 0; }
   if (name === 'train') Train.reset();
@@ -515,7 +516,7 @@ const Train = {
     document.querySelector('#slot').setAttribute('ktext', 'border', '');
     if (c.object3D.position.distanceTo(this.slotWorld()) < 0.14) {
       if (!this.s.power) { this.bad('전원을 먼저 켠 뒤 장착하세요 (자가 점검 필요)', cur); c.object3D.position.copy(TRAY); this.render(); return; }
-      const p = this.slotWorld(); p.z += 0.016; c.object3D.position.copy(p);
+      const p = this.slotWorld(); p.z += 0.022; c.object3D.position.copy(p);
       this.s.cassette = true; this.ok('수액세트가 장착되었습니다', cur);
     } else {
       this.say('투입구(점선) 가까이 가져가서 놓으세요', '#8a5a00'); c.object3D.position.copy(TRAY);
@@ -551,6 +552,36 @@ AFRAME.registerComponent('dripper', {
   tick(t) { const d = document.querySelector('#drop'); if (!d.object3D.visible) return; d.object3D.position.y = 1.57 - ((t / 900) % 1) * 0.05; }
 });
 sceneEl.setAttribute('dripper', '');
+
+/* Thumbstick locomotion: left stick (or right stick up/down) moves, right stick left/right snap-turns 30 degrees. */
+AFRAME.registerComponent('stickmove', {
+  init() {
+    this.axes = { left: [0, 0], right: [0, 0] }; this.turnLatch = false;
+    this.fwd = new THREE.Vector3(); this.side = new THREE.Vector3(); this.q = new THREE.Quaternion();
+    ['left', 'right'].forEach(h => {
+      const el = document.querySelector(h === 'left' ? '#handL' : '#handR');
+      el.addEventListener('thumbstickmoved', e => { this.axes[h] = [e.detail.x, e.detail.y]; });
+      el.addEventListener('axismove', e => { const a = e.detail.axis; if (a && a.length >= 4) this.axes[h] = [a[2], a[3]]; });
+    });
+  },
+  tick(t, dt) {
+    if (!dt) return;
+    const rig = document.querySelector('#rig').object3D, cam = document.querySelector('#cam').object3D;
+    const [lx, ly] = this.axes.left, [rx, ry] = this.axes.right;
+    const mx = Math.abs(lx) > 0.2 ? lx : 0, my = Math.abs(ly) > 0.2 ? ly : (Math.abs(ry) > 0.3 && Math.abs(ry) > Math.abs(rx) ? ry : 0);
+    if (mx || my) {
+      cam.getWorldQuaternion(this.q);
+      this.fwd.set(0, 0, -1).applyQuaternion(this.q); this.fwd.y = 0; this.fwd.normalize();
+      this.side.set(-this.fwd.z, 0, this.fwd.x);
+      const k = 1.2 * dt / 1000; // metres per second
+      rig.position.addScaledVector(this.fwd, -my * k).addScaledVector(this.side, mx * k);
+    }
+    if (Math.abs(rx) > 0.7 && Math.abs(rx) > Math.abs(ry)) {
+      if (!this.turnLatch) { rig.rotation.y -= Math.sign(rx) * Math.PI / 6; this.turnLatch = true; }
+    } else if (Math.abs(rx) < 0.3) this.turnLatch = false;
+  }
+});
+sceneEl.setAttribute('stickmove', '');
 
 /* ---------- videos ----------
    Edit this list to use your own files. src = mp4 in the media/ folder (or any HTTPS URL with CORS).
