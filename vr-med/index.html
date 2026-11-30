@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 #enter button{font:700 22px "Noto Sans KR",sans-serif;background:#138a7e;color:#fff;border:0;border-radius:10px;padding:16px 28px;cursor:pointer;min-height:44px}
 #enter .skip{display:block;margin:12px auto 0;background:none;border:0;color:#a9cfd0;font:14px "Noto Sans KR",sans-serif;cursor:pointer;text-decoration:underline}
 #enter p{margin:10px 0 0;font-size:14px;color:#cfe3e4;line-height:1.5}
+#reloadBtn{position:fixed;right:12px;top:32px;z-index:12;background:rgba(14,40,48,.85);color:#7fe0d4;border:1px solid #7fe0d4;border-radius:8px;padding:8px 12px;font:14px "Noto Sans KR",sans-serif;cursor:pointer;min-height:40px}
 #ver{position:fixed;right:12px;top:10px;z-index:10;color:#fff;opacity:.6;font-size:12px}
 </style>
 </head>
@@ -27,7 +28,8 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <b>VR(오큘러스 퀘스트)</b>: <b>VR로 들어가기</b> → 레이저로 가리키고 <b>트리거</b>로 누르기·잡기. <b>왼쪽 스틱</b>으로 이동, <b>오른쪽 스틱</b> 좌우로 회전.</p>
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
-<div id="ver">mockup v0.6</div>
+<button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
+<div id="ver">mockup v0.7</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -41,7 +43,13 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 
   <a-entity id="rig">
     <a-camera id="cam" position="0 1.6 0" near="0.05" far="1000" wasd-controls="acceleration: 20"></a-camera>
-    <a-entity id="handL" laser-controls="hand: left" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4"></a-entity>
+    <a-entity id="handL" laser-controls="hand: left" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4">
+      <a-entity id="wrist" visible="false" position="0 0.06 0.05" rotation="-55 0 0">
+        <a-entity class="wbtn" btn="action: reload" position="-0.045 0 0" ktext="text: ↻ 새로고침; w: 0.085; h: 0.032; size: 22; bg: #138a7e"></a-entity>
+        <a-entity class="wbtn" btn="go: menu" position="0.045 0 0" ktext="text: ≡ 메뉴; w: 0.085; h: 0.032; size: 22; bg: #3a5a63"></a-entity>
+        <a-entity class="wbtn" btn="action: exitvr" position="0 -0.038 0" ktext="text: VR 나가기; w: 0.175; h: 0.03; size: 20; bg: #8a3b33"></a-entity>
+      </a-entity>
+    </a-entity>
     <a-entity id="handR" laser-controls="hand: right" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4"></a-entity>
   </a-entity>
 
@@ -59,7 +67,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-entity class="clickable" position="0 1.03 -2" btn="go: video"
       ktext="text: ③ 영상 확인; sub: 사용 안내 영상 · 360° VR 영상; w: 1.3; h: 0.3; size: 46; bg: #6a4c93"></a-entity>
     <a-entity id="vrExitMenu" class="clickable" btn="action: exitvr" position="0 0.62 -2" visible="false" ktext="text: VR 나가기 (브라우저로 돌아가기); w: 0.9; h: 0.14; size: 34; bg: #8a3b33"></a-entity>
-    <a-entity position="0 0.8 -2" ktext="text: 레이저+트리거로 선택 · 왼쪽 스틱으로 앞뒤 이동 · 오른쪽 스틱으로 회전; w: 1.3; h: 0.1; size: 30; bg: transparent; color: #a9cfd0"></a-entity>
+    <a-entity position="0 0.8 -2" ktext="text: 레이저+트리거로 선택 · 스틱으로 이동/회전 · 왼손 위 버튼: 새로고침·메뉴; w: 1.6; h: 0.1; size: 30; bg: transparent; color: #a9cfd0"></a-entity>
   </a-entity>
 
   <!-- ========== 2. SPACE (ward room) ========== -->
@@ -301,7 +309,9 @@ const START_Z = { train: 0.35, space: 0.5, video: 0.3 }; // start a little furth
 function refreshRays() {
   document.querySelectorAll('[raycaster]').forEach(el => { const r = el.components.raycaster; if (r) r.refreshObjects(); });
 }
+let current = 'menu';
 function go(name) {
+  current = name;
   document.querySelectorAll('.scene').forEach(s => {
     const on = s.id === 's-' + name;
     s.setAttribute('visible', on);
@@ -639,6 +649,10 @@ const Media = {
     setClick('#cinema', true); setClick('#sphereCtl', false);
     refreshRays();
   },
+  reload() { // in Quest Browser an immersive page that navigates keeps VR (sessiongranted), so this re-enters VR
+    const u = location.pathname + '?r=' + Date.now() + '#' + current;
+    location.replace(u);
+  },
   exitvr() { if (sceneEl.is('vr-mode')) sceneEl.exitVR(); },
   youtube() { // leaves the page: exit VR first, then open YouTube
     const open = () => { window.open(YOUTUBE_URL, '_blank') || (location.href = YOUTUBE_URL); };
@@ -669,7 +683,16 @@ enterBtn.addEventListener('click', () => {
   if (r && r.catch) r.catch(err => { xrMsg.textContent = 'VR 진입 실패: ' + (err && err.message || err); });
 });
 sceneEl.addEventListener('exit-vr', () => { document.querySelector('#help').style.display = ''; document.querySelector('#vrExitMenu').setAttribute('visible', false); });
-sceneEl.addEventListener('enter-vr', () => document.querySelector('#vrExitMenu').setAttribute('visible', true));
+sceneEl.addEventListener('enter-vr', () => {
+  document.querySelector('#vrExitMenu').setAttribute('visible', true);
+  document.querySelector('#wrist').setAttribute('visible', true);
+  document.querySelectorAll('.wbtn').forEach(b => b.classList.add('clickable')); refreshRays();
+});
+sceneEl.addEventListener('exit-vr', () => {
+  document.querySelector('#wrist').setAttribute('visible', false);
+  document.querySelectorAll('.wbtn').forEach(b => b.classList.remove('clickable')); refreshRays();
+});
+document.querySelector('#reloadBtn').addEventListener('click', () => Media.reload());
 
 function boot() { const h = location.hash.slice(1); go(['train', 'space', 'video'].includes(h) ? h : 'menu'); }
 if (sceneEl.hasLoaded) boot(); else sceneEl.addEventListener('loaded', boot);
