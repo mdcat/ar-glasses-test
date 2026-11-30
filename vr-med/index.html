@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <b>VR(오큘러스 퀘스트)</b>: 오른쪽 아래 <b>VR</b> 버튼 → 컨트롤러 레이저로 가리키고 <b>트리거</b>로 누르기·잡기.</p>
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
-<div id="ver">mockup v0.3</div>
+<div id="ver">mockup v0.4</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -58,7 +58,8 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
       ktext="text: ② 컨트롤러 조작 실습; sub: 전원 → 수액세트 장착 → 속도 설정 → 시작; w: 1.3; h: 0.3; size: 46; bg: #1f6fa8"></a-entity>
     <a-entity class="clickable" position="0 1.03 -2" btn="go: video"
       ktext="text: ③ 영상 확인; sub: 사용 안내 영상 · 360° VR 영상; w: 1.3; h: 0.3; size: 46; bg: #6a4c93"></a-entity>
-    <a-entity position="0 0.75 -2" ktext="text: 레이저로 가리키고 트리거를 당기세요 (PC는 클릭); w: 1.3; h: 0.1; size: 30; bg: transparent; color: #a9cfd0"></a-entity>
+    <a-entity id="vrExitMenu" class="clickable" btn="action: exitvr" position="0 0.62 -2" visible="false" ktext="text: VR 나가기 (브라우저로 돌아가기); w: 0.9; h: 0.14; size: 34; bg: #8a3b33"></a-entity>
+    <a-entity position="0 0.8 -2" ktext="text: 레이저로 가리키고 트리거를 당기세요 (PC는 클릭); w: 1.3; h: 0.1; size: 30; bg: transparent; color: #a9cfd0"></a-entity>
   </a-entity>
 
   <!-- ========== 2. SPACE (ward room) ========== -->
@@ -607,6 +608,7 @@ const Media = {
     setClick('#cinema', true); setClick('#sphereCtl', false);
     refreshRays();
   },
+  exitvr() { if (sceneEl.is('vr-mode')) sceneEl.exitVR(); },
   youtube() { // leaves the page: exit VR first, then open YouTube
     const open = () => { window.open(YOUTUBE_URL, '_blank') || (location.href = YOUTUBE_URL); };
     if (sceneEl.is('vr-mode')) { sceneEl.exitVR(); setTimeout(open, 300); } else open();
@@ -635,7 +637,8 @@ enterBtn.addEventListener('click', () => {
   const r = sceneEl.enterVR();
   if (r && r.catch) r.catch(err => { xrMsg.textContent = 'VR 진입 실패: ' + (err && err.message || err); });
 });
-sceneEl.addEventListener('exit-vr', () => document.querySelector('#help').style.display = '');
+sceneEl.addEventListener('exit-vr', () => { document.querySelector('#help').style.display = ''; document.querySelector('#vrExitMenu').setAttribute('visible', false); });
+sceneEl.addEventListener('enter-vr', () => document.querySelector('#vrExitMenu').setAttribute('visible', true));
 
 function boot() { const h = location.hash.slice(1); go(['train', 'space', 'video'].includes(h) ? h : 'menu'); }
 if (sceneEl.hasLoaded) boot(); else sceneEl.addEventListener('loaded', boot);
