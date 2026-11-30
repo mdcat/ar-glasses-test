@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <b>VR(오큘러스 퀘스트)</b>: <b>VR로 들어가기</b> → 레이저로 가리키고 <b>트리거</b>로 누르기·잡기. <b>왼쪽 스틱</b>으로 이동, <b>오른쪽 스틱</b> 좌우로 회전.</p>
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div>
-<div id="ver">mockup v0.5</div>
+<div id="ver">mockup v0.6</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #7fe0d4; backgroundColor: #0e2830"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -45,11 +45,11 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-entity id="handR" laser-controls="hand: right" raycaster="objects: .clickable; far: 12; lineColor: #7fe0d4"></a-entity>
   </a-entity>
 
-  <a-sky id="sky" color="#16323b"></a-sky>
+  <a-sky id="sky" color="#16323b" hide-on-enter-ar></a-sky>
 
   <!-- ========== 1. MENU ========== -->
   <a-entity id="s-menu" class="scene">
-    <a-circle radius="4" rotation="-90 0 0" color="#1f4550"></a-circle>
+    <a-circle radius="4" rotation="-90 0 0" color="#1f4550" hide-on-enter-ar></a-circle>
     <a-ring radius-inner="1.2" radius-outer="1.24" rotation="-90 0 0" position="0 0.01 0" color="#7fe0d4"></a-ring>
     <a-entity position="0 2.2 -2" ktext="text: 의료기기 VR 교육 체험; sub: 목업 데모 · 인퓨전 펌프 편; w: 1.8; h: 0.42; size: 64; bg: #0e2830; color: #ffffff"></a-entity>
     <a-entity class="clickable" position="0 1.73 -2" btn="go: space"
@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 
   <!-- ========== 2. SPACE (ward room) ========== -->
   <a-entity id="s-space" class="scene" visible="false">
-    <a-entity id="room">
+    <a-entity id="room" hide-on-enter-ar>
       <a-plane width="6.96" height="6.96" position="0 0.01 0" rotation="-90 0 0" color="#cfd6d9"></a-plane>
       <a-box width="7" height="3" depth="7" position="0 1.5 0" material="side: back; color: #eef3f2"></a-box>
       <a-box width="7" height="0.12" depth="0.02" position="0 0.07 -3.46" color="#9fb3b6"></a-box>
@@ -129,7 +129,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 
   <!-- ========== 3. TRAINING ========== -->
   <a-entity id="s-train" class="scene" visible="false">
-    <a-circle radius="3" rotation="-90 0 0" color="#d5dcdf"></a-circle>
+    <a-circle radius="3" rotation="-90 0 0" color="#d5dcdf" hide-on-enter-ar></a-circle>
     <a-entity id="pole" position="0 0 -0.85">
       <a-cylinder radius="0.015" height="1.95" position="0 0.975 0" color="#b8c2c6"></a-cylinder>
       <a-cylinder radius="0.25" height="0.04" position="0 0.04 0" color="#5b6b70"></a-cylinder>
@@ -179,7 +179,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   <!-- ========== 4. VIDEO ========== -->
   <a-entity id="s-video" class="scene" visible="false">
     <a-entity id="cinema">
-      <a-circle radius="4" rotation="-90 0 0" color="#121a1e"></a-circle>
+      <a-circle radius="4" rotation="-90 0 0" color="#121a1e" hide-on-enter-ar></a-circle>
       <a-box width="3.4" height="1.98" depth="0.06" position="0 1.75 -3.03" color="#050708"></a-box>
       <a-plane id="cineScreen" width="3.2" height="1.8" position="0 1.75 -2.97" material="shader: flat; src: #vGuide"></a-plane>
       <a-entity position="0 2.98 -3" ktext="text: 영상 확인; sub: 아래에서 재생할 영상을 고르세요; w: 2.4; h: 0.45; size: 90; bg: transparent"></a-entity>
