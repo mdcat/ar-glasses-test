@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><div class="card"><div class="brand">HIVELAB</div><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">HIVELAB · mockup v2.2</div>
+<div id="ver">HIVELAB · mockup v2.3</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #B845F8; backgroundColor: #0d0d0f"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -167,7 +167,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   </a-entity>
   <!-- ========== 4. VIDEO ========== -->
   <!-- ========== 5. CUBEMAP SHOWROOM ========== -->
-  <a-entity id="s-cube" class="scene" visible="false">
+  <a-entity id="s-cube" class="scene" visible="false" headlock>
     <a-entity id="cubeBox" cubebox="path: media/cube/; size: 24" position="0 1.6 0"></a-entity>
     <!-- a standing wall placed over the window / wood panel area of the front view, with the video on it -->
     <a-entity id="btsWall" position="4 1.82 -1.61" rotation="0 -90 0">
@@ -342,6 +342,17 @@ AFRAME.registerComponent('cubebox', {
   tick() { if (this.el.parentEl.object3D.visible) this.build(); }
 });
 
+/* Keep the cubemap scene centred on the viewer's head, so in VR (any real height / position in the room)
+   the photo lines up exactly like the desktop view (camera at 0,1.6,0). The wall, menu and hotspots move with it. */
+AFRAME.registerComponent('headlock', {
+  init() { this.w = new THREE.Vector3(); },
+  tick() {
+    if (!this.el.object3D.visible) return;
+    this.el.sceneEl.camera.getWorldPosition(this.w);
+    this.el.object3D.position.set(this.w.x, this.w.y - 1.6, this.w.z);
+  }
+});
+
 /* ---------- scenes ---------- */
 const sceneEl = document.querySelector('a-scene');
 const SKY = { menu: '#0d0d0f', space: '#eef3f2', train: '#e9eff1', video: '#06090b', cube: '#20232b' };
@@ -415,8 +426,9 @@ AFRAME.registerComponent('hotspot', {
       el.object3D.getWorldPosition(wp);
       if (this.data.brand) { // just above the hotspot, pulled toward the viewer and facing them
         const cw = new THREE.Vector3(); this.el.sceneEl.camera.getWorldPosition(cw);
-        p.object3D.position.copy(wp).lerp(cw, 0.35); p.object3D.position.y = wp.y + 0.42;
-        p.object3D.lookAt(cw.x, p.object3D.position.y, cw.z);
+        const pos = wp.clone().lerp(cw, 0.35); pos.y = wp.y + 0.42;
+        p.object3D.parent.worldToLocal(pos); p.object3D.position.copy(pos); p.object3D.updateMatrixWorld(true);
+        p.object3D.lookAt(cw.x, wp.y + 0.42, cw.z);
       } else {
         p.object3D.position.set(wp.x * 0.6, Math.max(wp.y + 0.35, 1.6), wp.z * 0.6 + 0.3);
         p.object3D.lookAt(0, p.object3D.position.y, 0);
@@ -686,7 +698,7 @@ AFRAME.registerComponent('stickmove', {
     const rig = document.querySelector('#rig').object3D, cam = document.querySelector('#cam').object3D;
     const [lx, ly] = this.axes.left, [rx, ry] = this.axes.right;
     const mx = Math.abs(lx) > 0.2 ? lx : 0, my = Math.abs(ly) > 0.2 ? ly : (Math.abs(ry) > 0.3 && Math.abs(ry) > Math.abs(rx) ? ry : 0);
-    if (mx || my) {
+    if ((mx || my) && current !== 'cube') { // no stick walking in the cubemap (it is a fixed-point photo)
       cam.getWorldQuaternion(this.q);
       this.fwd.set(0, 0, -1).applyQuaternion(this.q); this.fwd.y = 0; this.fwd.normalize();
       this.side.set(-this.fwd.z, 0, this.fwd.x);
