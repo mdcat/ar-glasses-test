@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><div class="card"><div class="brand">HIVELAB</div><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">HIVELAB · mockup v2.1</div>
+<div id="ver">HIVELAB · mockup v2.2</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #B845F8; backgroundColor: #0d0d0f"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -187,7 +187,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-entity class="clickable hs" position="2.2 1.22 -0.05" hotspot="panel: #hsPanelCube; brand: true; info: 샘플 핫스팟 ①; sub: 이 자리에 제품 소개나 체험 안내 문구를 넣을 수 있어요."></a-entity>
     <a-entity class="clickable hs" position="2.2 1.19 1.09" hotspot="panel: #hsPanelCube; brand: true; info: 샘플 핫스팟 ②; sub: 다시 누르거나 ✕를 누르면 닫힙니다."></a-entity>
     <a-entity id="hsPanelCube" btn="action: hsclose" visible="false" ktext="text: ; w: 1.0; h: 0.36; size: 30; bg: #101012; align: left; glass: 1">
-      <a-entity class="hsx" btn="action: hsclose" position="0.41 0.1 0.01" ktext="text: ✕; w: 0.11; h: 0.11; size: 40; bg: #6118DE"></a-entity>
+      <a-entity class="hsx" btn="action: hsclose" position="0.43 0.105 0.01" ktext="text: ✕; w: 0.07; h: 0.07; size: 40; bg: transparent; color: #ffffff; weight: 300"></a-entity>
     </a-entity>
   </a-entity>
 
