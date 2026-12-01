@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><div class="card"><div class="brand">HIVELAB</div><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">HIVELAB · mockup v1.2</div>
+<div id="ver">HIVELAB · mockup v1.3</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #B845F8; backgroundColor: #0d0d0f"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -139,6 +139,20 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
     <a-ring id="hl" radius-inner="0.032" radius-outer="0.042" color="#ffd23f" material="shader: flat; transparent: true; opacity: 0.95"
       animation="property: scale; from: 1 1 1; to: 1.35 1.35 1.35; dir: alternate; loop: true; dur: 600; easing: easeInOutSine"></a-ring>
 
+    <!-- free-play table behind the start position -->
+    <a-entity id="playTable" position="0 0 1.25">
+      <a-cylinder radius="0.42" height="0.03" position="0 0.8 0" material="color: #d9d4ca; roughness: 0.6"></a-cylinder>
+      <a-cylinder radius="0.035" height="0.78" position="0 0.4 0" material="color: #8f9ca1; metalness: 0.3; roughness: 0.4"></a-cylinder>
+      <a-cylinder radius="0.25" height="0.025" position="0 0.0125 0" material="color: #5b6b70; roughness: 0.6"></a-cylinder>
+      <a-entity position="0 1.32 0.32" rotation="0 180 0" ktext="text: 자유 체험; sub: 왼손 그립: 큐브 잡기 · 트리거로 면을 끌어 돌리기 · 양손 트리거: 아코디언 양 끝을 잡고 늘이기/접기; w: 0.9; h: 0.2; size: 34; bg: #101012; glass: 1"></a-entity>
+      <a-entity class="clickable" position="-0.2 0.98 -0.32" rotation="-30 180 0" btn="action: pscramble" ktext="text: 큐브 섞기; w: 0.22; h: 0.08; size: 28; bg: #6118DE"></a-entity>
+      <a-entity class="clickable" position="0.08 0.98 -0.32" rotation="-30 180 0" btn="action: preset" ktext="text: ↺ 초기화; w: 0.22; h: 0.08; size: 28; bg: #1c1c21; grad: 1"></a-entity>
+    </a-entity>
+    <a-entity id="pcube" class="clickable" twistycube position="0.15 0.885 1.2" rotation="0 34 0"></a-entity>
+    <a-entity id="accA" class="clickable" handlegrab position="-0.08 0.87 1.2" rmesh="w: 0.035; h: 0.09; d: 0.035; r: 0.01; color: #2b2b30"></a-entity>
+    <a-entity id="accB" class="clickable" handlegrab position="-0.32 0.87 1.2" rmesh="w: 0.035; h: 0.09; d: 0.035; r: 0.01; color: #2b2b30"></a-entity>
+    <a-entity id="acc" accordion="a: #accA; b: #accB"></a-entity>
+
     <a-entity id="banner" position="0 1.37 -0.74" ktext="text: 단계를 따라 조작해 보세요; w: 0.8; h: 0.12; size: 32; bg: #101012; glass: 1"></a-entity>
     <a-entity id="guide" position="-0.8 1.3 -1.02" rotation="0 35 0" ktext="text: ; w: 0.7; h: 0.52; size: 28; bg: #101012; align: left; glass: 1"></a-entity>
     <a-entity class="clickable" position="-0.9 0.92 -0.92" rotation="0 35 0" btn="go: menu" ktext="text: ◁ 메뉴; w: 0.22; h: 0.09; size: 28; bg: #1c1c21; grad: 1"></a-entity>
@@ -165,6 +179,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 </a-scene>
 
 <script src="models.js"></script>
+<script src="play.js"></script>
 <script>
 {
 const FONT = '"Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -297,6 +312,7 @@ function go(name) {
   if (lc) { lc.pitchObject.rotation.x = name === 'train' ? -0.35 : 0; lc.yawObject.rotation.y = 0; }
   if (name === 'train') Train.reset();
   Media.stopAll();
+  if (window.Play) Play.release();
   if (name === 'video') Media.showList();
   const v = document.querySelector('#guideVideo').components.guidevideo; if (v) v.setPlaying(name === 'space');
   refreshRays();
@@ -317,6 +333,8 @@ AFRAME.registerComponent('btn', {
       const v = document.querySelector('#guideVideo').components.guidevideo;
       if (this.data.action === 'vplay') v.setPlaying(!v.playing);
       if (this.data.action === 'vnext') v.next();
+      if (this.data.action === 'pscramble') Play.scramble();
+      if (this.data.action === 'preset') Play.reset();
       if (/^m\d+$/.test(this.data.action)) Media.pick(+this.data.action.slice(1));
       else if (Media[this.data.action]) Media[this.data.action]();
     });
@@ -460,7 +478,7 @@ const Train = {
     const c = document.querySelector('#cassette');
     c.object3D.position.copy(TRAY); c.object3D.rotation.set(0, 0, 0);
     document.querySelector('#drop').setAttribute('visible', false);
-    this.say('단계를 따라 조작해 보세요', '#101012');
+    this.say('단계를 따라 조작해 보세요 · 뒤쪽은 자유 체험 테이블', '#101012');
     this.render();
   },
   step() { const s = this.s; return !s.power ? 0 : !s.cassette ? 1 : s.rate !== 100 ? 2 : !s.running ? 3 : 4; },
