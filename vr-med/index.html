@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><div class="card"><div class="brand">HIVELAB</div><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋에서 누르면 공간 전체가 3D로 바뀝니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div></div>
 <button id="reloadBtn" type="button" title="새로고침">↻ 새로고침</button>
-<div id="ver">HIVELAB · mockup v2.0</div>
+<div id="ver">HIVELAB · mockup v2.1</div>
 
 <a-scene renderer="antialias: true; foveationLevel: 1" vr-mode-ui="enabled: true" loading-screen="dotsColor: #B845F8; backgroundColor: #0d0d0f"
   cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 12">
@@ -170,10 +170,10 @@ html,body{margin:0;height:100%;font-family:"Noto Sans KR",system-ui,sans-serif}
   <a-entity id="s-cube" class="scene" visible="false">
     <a-entity id="cubeBox" cubebox="path: media/cube/; size: 24" position="0 1.6 0"></a-entity>
     <!-- a standing wall placed over the window / wood panel area of the front view, with the video on it -->
-    <a-entity id="btsWall" position="4 1.89 -1.61" rotation="0 -90 0">
+    <a-entity id="btsWall" position="4 1.82 -1.61" rotation="0 -90 0">
       <!-- wide wall (4.1 x 1.6) above the table line; the 16:9 video is cropped top/bottom to fill it -->
-      <a-box width="4.1" height="1.6" depth="0.08" position="0 0 -0.041" color="#d9dbe8" material="roughness: 0.9"></a-box>
-      <a-video id="btsScreen" class="clickable" btn="action: btsplay" src="#vBts" width="4.1" height="1.6" position="0 0 0.001" material="repeat: 1 0.694; offset: 0 0.153"></a-video>
+      <a-box width="4.1" height="1.19" depth="0.08" position="0 0 -0.041" color="#d9dbe8" material="roughness: 0.9"></a-box>
+      <a-video id="btsScreen" class="clickable" btn="action: btsplay" src="#vBts" width="4.1" height="1.19" position="0 0 0.001" material="repeat: 1 0.516; offset: 0 0.28"></a-video>
     </a-entity>
     <!-- system menu painted onto the white wall behind you (b face), in the wall's own lit tone -->
     <a-entity id="cubeMenu" position="-0.71 1.7 4.58" rotation="0 180 0">
