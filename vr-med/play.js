@@ -36,6 +36,8 @@
     },
     down(e) {
       const d = e.detail; if (!d || !d.cursorEl || !d.intersection || this.busy || this.drag) return;
+      // in VR: turn faces only while the cube is held in the left hand, using the right controller
+      if (this.el.sceneEl.is('vr-mode') && !(this.held && d.cursorEl.id === 'handR')) return;
       const it = d.intersection; let obj = it.object; while (obj && !obj.userData.cubie) obj = obj.parent; if (!obj) return;
       const n = it.face.normal.clone().transformDirection(it.object.matrixWorld).normalize();
       this.drag = { cursor: d.cursorEl, cubie: obj, n, p0: it.point.clone(), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(n, it.point) };
@@ -98,7 +100,7 @@
     drop(hand) { if (this.held !== hand) return; trainRoot().attach(this.el.object3D); this.held = null; },
     reset() {
       if (this.held) this.drop(this.held);
-      this.el.object3D.position.copy(this.home); this.el.object3D.rotation.set(0, 0.6, 0);
+      this.el.object3D.position.copy(this.home); this.el.object3D.rotation.set(0, 0.6, 0); if (this.el.components.fall) this.el.components.fall.v = 0;
     }
   });
 
@@ -137,7 +139,7 @@
       this.A.copy(a.position); this.B.copy(b.position);
       let L = this.A.distanceTo(this.B);
       if (L > max || L < min) { // keep the moving handle within the accordion's reach
-        const moving = b.el.components.handlegrab.cur ? b : a, fixed = moving === b ? this.A : this.B, mv = moving === b ? this.B : this.A;
+        const aHeld = a.el.components.handlegrab.cur, bHeld = b.el.components.handlegrab.cur, moving = (aHeld && !bHeld) || (!aHeld && !bHeld) ? b : a, fixed = moving === b ? this.A : this.B, mv = moving === b ? this.B : this.A;
         const dir = mv.clone().sub(fixed); if (dir.lengthSq() < 1e-8) dir.set(1, 0, 0);
         mv.copy(fixed).add(dir.normalize().multiplyScalar(L > max ? max : min)); moving.position.copy(mv); L = this.A.distanceTo(this.B);
       }
@@ -151,6 +153,36 @@
       a.quaternion.copy(this.group.quaternion); b.quaternion.copy(this.group.quaternion);
     },
     reset() { [this.data.a, this.data.b].forEach(h => h.object3D.position.copy(h.components.handlegrab.home)); }
+  });
+
+  /* simple gravity: released objects fall onto the table top or the floor, then settle upright */
+  const TABLE = { x: 0, z: 1.25, r: 0.6, top: 0.795 };
+  AFRAME.registerComponent('fall', {
+    schema: { half: { default: 0.05 } },
+    init() { this.v = 0; this.q = new THREE.Quaternion(); },
+    held() {
+      const o = this.el.object3D;
+      if (o.parent !== trainRoot()) return true;                     // in a hand
+      const hg = this.el.components.handlegrab; return !!(hg && hg.cur); // dragged by a laser or mouse
+    },
+    tick(t, dt) {
+      if (!dt || this.held()) { this.v = 0; return; }
+      const o = this.el.object3D, p = o.position;
+      const onTable = Math.hypot(p.x - TABLE.x, p.z - TABLE.z) < TABLE.r;
+      const rest = (onTable && p.y >= TABLE.top - 0.02 ? TABLE.top : 0) + this.data.half;
+      if (p.y > rest + 0.0005) {
+        this.v += 9.8 * Math.min(dt, 50) / 1000; p.y = Math.max(rest, p.y - this.v * Math.min(dt, 50) / 1000);
+        if (p.y === rest) { this.v = 0; this.settle(); }
+      } else if (p.y < rest) { p.y = rest; this.v = 0; }
+    },
+    settle() { // lay the object flat: align its most-upward local axis with world up, keep heading
+      const o = this.el.object3D; if (this.el.components.handlegrab) return;
+      const up = new THREE.Vector3(0, 1, 0), best = { d: -2, v: null };
+      [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(a => {
+        const v = new THREE.Vector3(...a).applyQuaternion(o.quaternion); const d = v.dot(up); if (d > best.d) best.d = d, best.v = v;
+      });
+      o.quaternion.premultiply(this.q.setFromUnitVectors(best.v.normalize(), up));
+    }
   });
 
   window.Play = {
