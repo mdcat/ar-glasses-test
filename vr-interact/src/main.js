@@ -304,6 +304,7 @@ const doneSet = new Set();
 function startTask(id) {
   for (const hs of HS()) if (hs.holding) release(hs, true);
   task = TASKS.find((t) => t.id === id); task.setup(); task.completed = false; sim.hold = 0; sim.warnT = 0;
+  catheterPoints(sim.p); yhub.updateMatrixWorld(true);
   homeConnector(); homeSyringe(); if (sim.connected) connectNow();
   dirty.cath = true; drawMenu(); drawConsole();
 }
