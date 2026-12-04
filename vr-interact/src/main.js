@@ -8,7 +8,7 @@ import { Hand, POSES, makeGloveMaterial } from './hands.js';
 import { Panel, rr, brandGrad, wrapText, makeRay, BRAND, FONT } from './ui.js';
 import * as MD from './models.js';
 
-const VERSION = 'v0.6';
+const VERSION = 'v0.7';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 
@@ -791,7 +791,7 @@ function updateHand(hs, dt) {
     } else hs.hover = null;
   }
   // finger poke (T03-style direct touch) when pointing
-  if (!hs.holding && hs.visual) {
+  if (!hs.holding && hs.visual && (renderer.xr.isPresenting || mode !== 'lobby')) {
     const tip = hs.visual.tipWorld(new THREE.Vector3());
     let pressed = false;
     for (const p of activePanels()) {
@@ -819,6 +819,7 @@ function updateHand(hs, dt) {
   }
   hs.visual?.update(dt, inp, hold);
   placeHand(hs);
+  if (hs.visual) hs.visual.root.visible = renderer.xr.isPresenting || mode !== 'lobby'; // PC lobby: mouse only, no hand in the way
 }
 
 // ---------------- loop ----------------
@@ -883,7 +884,7 @@ let mode = 'lobby';
   const rtex = new THREE.CanvasTexture(cv); rtex.colorSpace = THREE.SRGBColorSpace;
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.2, 96, 1), new THREE.MeshBasicMaterial({ map: rtex, toneMapped: false, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.006; lobby.add(ring); lobby.userData.ring = ring;
-  P.lobby.mesh.position.set(0.04, 1.42, -0.95); lobby.add(P.lobby.mesh);
+  P.lobby.mesh.position.set(0, 1.72, -2); P.lobby.mesh.scale.setScalar(1.73); lobby.add(P.lobby.mesh);
 }
 function drawLobby() {
   const p = P.lobby, c = p.ctx, W = p.w, H = p.h; c.clearRect(0, 0, W, H);
@@ -945,7 +946,7 @@ function setMode(m) {
   rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
   world.visible = m === 'test'; lobby.visible = m === 'lobby';
   scene.background.set(m === 'lobby' ? 0x0d0d0f : 0xdfe3e8);
-  if (!renderer.xr.isPresenting) { camera.position.copy(m === 'lobby' ? V3(0.04, 1.42, -0.05) : DESK_CAM.pos); desk.look.yaw = 0; desk.look.pitch = m === 'lobby' ? 0 : DESK_CAM.pitch; initDeskHands(); }
+  if (!renderer.xr.isPresenting) { camera.position.copy(m === 'lobby' ? V3(0, 1.6, 0) : DESK_CAM.pos); desk.look.yaw = 0; desk.look.pitch = m === 'lobby' ? 0 : DESK_CAM.pitch; initDeskHands(); }
   history.replaceState(null, '', m === 'lobby' ? location.pathname : location.pathname + '#t1');
   drawLobby(); drawMenu(); drawSys();
 }
@@ -983,7 +984,7 @@ enterBtn?.addEventListener('click', async () => {
     await renderer.xr.setSession(session);
     overlay.style.display = 'none';
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); drawLobby(); drawSys();
-    session.addEventListener('end', () => { rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.copy(mode === 'lobby' ? V3(0.04, 1.42, -0.05) : DESK_CAM.pos); setTimeout(() => { drawLobby(); drawSys(); }, 0); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
+    session.addEventListener('end', () => { rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.copy(mode === 'lobby' ? V3(0, 1.6, 0) : DESK_CAM.pos); setTimeout(() => { drawLobby(); drawSys(); }, 0); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
   } catch (e) { xrMsg.textContent = 'VR 시작 실패: ' + e.message; }
 });
 skipBtn?.addEventListener('click', () => { audio(); overlay.style.display = 'none'; });
