@@ -8,7 +8,7 @@ import { Hand, POSES, makeGloveMaterial } from './hands.js';
 import { Panel, rr, brandGrad, wrapText, makeRay, BRAND, FONT } from './ui.js';
 import * as MD from './models.js';
 
-const VERSION = 'v0.2';
+const VERSION = 'v0.3';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 
@@ -120,7 +120,7 @@ const SYR_HOME = { pos: V3(0.6, tray.userData.top + 0.012, -0.22), rot: new THRE
 const syrLine = MD.tubeFrom([V3(0, 1, 0), V3(0, 1.1, 0), V3(0, 1.2, 0)], 0.002, MD.M.clearTube, 40); world.add(syrLine);
 
 // ghost target at the Y-hub port
-const ghost = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0025, 10, 32), new THREE.MeshBasicMaterial({ color: 0xb845f8, transparent: true, opacity: 0.85, toneMapped: false }));
+const ghost = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0045, 12, 40), new THREE.MeshBasicMaterial({ color: 0xb845f8, transparent: true, opacity: 0.95, toneMapped: false, depthTest: false }));
 world.add(ghost);
 // stabilise hint ring at sheath hub
 const hint = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0025, 10, 32), ghost.material.clone()); world.add(hint);
@@ -313,6 +313,54 @@ function startTask(id) {
   catheterPoints(sim.p); yhub.updateMatrixWorld(true);
   homeConnector(); homeSyringe(); if (sim.connected) connectNow();
   dirty.cath = true; drawMenu(); drawConsole();
+}
+
+
+// ---------------- grab markers ----------------
+// Pulsing glow ring + floating label over every grab point that is active right now. Drawn on top of everything
+// (depthTest off) so they stay visible behind drapes and hands. Green when a hand is close enough to grab.
+const LABELS = { sheath: '왼손으로 잡아 고정', catheter: '오른손으로 잡기', connector: '잡기', collar: '잡고 비틀기', syringe: '잡기' };
+function ringTex() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d');
+  const g = c.createRadialGradient(128, 128, 40, 128, 128, 128);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,0.0)'); g.addColorStop(0.68, 'rgba(255,255,255,1)');
+  g.addColorStop(0.8, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(128, 128, 16, 0, 7); c.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function labelTex(text) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160; const c = cv.getContext('2d');
+  c.font = `700 52px ${FONT}`; const w = Math.min(500, c.measureText(text).width + 60);
+  rr(c, (512 - w) / 2, 8, w, 84, 42); c.fillStyle = brandGrad(c, (512 - w) / 2, 0, (512 + w) / 2, 0); c.fill();
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(text, 256, 68);
+  c.beginPath(); c.moveTo(232, 100); c.lineTo(280, 100); c.lineTo(256, 150); c.closePath(); c.fillStyle = BRAND.purple; c.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const RING_TEX = ringTex();
+const markers = new Map();
+function markerFor(g) {
+  let m = markers.get(g); if (m) return m;
+  const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: RING_TEX, color: 0xb845f8, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(LABELS[g.id] || '잡기'), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  ring.renderOrder = 999; label.renderOrder = 1000; label.scale.set(0.2, 0.0625, 1);
+  world.add(ring); world.add(label); m = { ring, label }; markers.set(g, m); return m;
+}
+function updateMarkers(time) {
+  const near = new Set(HS().map(hoverGrab).filter(Boolean));
+  for (const g of grabbables) {
+    const m = markerFor(g);
+    const held = HS().some((h) => h.holding === g);
+    const on = mode === 'test' && g.enabled() && !held;
+    m.ring.visible = m.label.visible = on; if (!on) continue;
+    const p = g.id === 'catheter' ? A.clone().addScaledVector(OUT, 0.16) : g.point();
+    const wait = g.id === 'catheter' && !sim.stab; // catheter: first stabilise the sheath with the left hand
+    const hot = near.has(g);
+    const pulse = 0.5 + 0.5 * Math.sin(time * 6);
+    m.ring.position.copy(p); m.ring.scale.setScalar((hot ? 0.1 : 0.065 + pulse * 0.035));
+    m.ring.material.color.set(hot ? 0x2bd67b : wait ? 0x8a8a9a : 0xb845f8); m.ring.material.opacity = wait ? 0.6 : 1;
+    m.label.position.copy(p).add(V3(0, 0.095 + Math.sin(time * 3) * 0.01, 0)); m.label.material.opacity = wait ? 0.45 : 1;
+  }
 }
 
 // ---------------- grab / release ----------------
@@ -751,9 +799,9 @@ function loop() {
   const pulse = 0.6 + 0.4 * Math.sin(time * 5);
   ghost.visible = task?.id === 'T08' && !sim.connected;
   if (ghost.visible) { const u = portAxis(); ghost.position.copy(portWorld()); ghost.quaternion.setFromUnitVectors(V3(0, 0, 1), u); ghost.scale.setScalar(0.9 + pulse * 0.25); }
-  hint.visible = task?.id === 'T11' && !sim.stab;
+  hint.visible = false; updateMarkers(time);
   if (hint.visible) { hint.position.copy(hubPoint); hint.quaternion.setFromUnitVectors(V3(0, 0, 1), OUT); hint.scale.setScalar(0.9 + pulse * 0.25); }
-  hint2.visible = task?.id === 'T11' && sim.p < 1 && !HS().some((h) => h.holding === cathG);
+  hint2.visible = false;
   if (hint2.visible) { hint2.position.copy(A).addScaledVector(OUT, 0.16); hint2.quaternion.setFromUnitVectors(V3(0, 0, 1), OUT); hint2.scale.setScalar(0.9 + pulse * 0.25); hint2.material.color.set(sim.stab ? 0xb845f8 : 0x777788); }
   // hover glow (scale pulse) for grabbables
   // task completion
