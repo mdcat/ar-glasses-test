@@ -8,7 +8,7 @@ import { Hand, POSES, makeGloveMaterial } from './hands.js';
 import { Panel, rr, brandGrad, wrapText, makeRay, BRAND, FONT } from './ui.js';
 import * as MD from './models.js';
 
-const VERSION = 'v0.3';
+const VERSION = 'v0.4';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 
@@ -67,8 +67,9 @@ const P = {
   console: new Panel(0.3, 0.2, 2200),
   menu: new Panel(0.44, 0.44, 2000, { transparent: true }),
   lobby: new Panel(1.3, 1.0, 1000, { transparent: true }),
+  sys: new Panel(0.3, 0.3, 1600, { transparent: true }),
 };
-const uiPanels = [P.console, P.menu, P.lobby];
+const uiPanels = [P.console, P.menu, P.lobby, P.sys];
 const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
 const activePanels = () => uiPanels.filter((p) => shown(p.mesh));
 
@@ -82,6 +83,8 @@ const cons = MD.buildConsole(world, P.console);
 const pump = MD.buildPump(world);
 // menu panel floating to the left-front
 P.menu.mesh.position.set(0.92, 1.42, -0.02); P.menu.mesh.rotation.set(-0.1, -1.1, 0, 'YXZ'); world.add(P.menu.mesh);
+// system menu (메인으로 · 새로고침 · VR 나가기) floating to the left-front, opposite the task menu
+P.sys.mesh.position.set(-0.78, 1.5, -0.2); P.sys.mesh.rotation.set(-0.08, 1.05, 0, 'YXZ'); world.add(P.sys.mesh);
 
 // access site + sheath
 const S = V3(0.22, 0, -0.515); S.y = MD.drapeY(S.x, S.z) + 0.001;
@@ -417,8 +420,13 @@ function uiHit(origin, dir) {
 function pressButton(panel, btn) {
   if (!btn) return;
   SFX.click();
+  if (panel === P.sys) {
+    if (btn.id === 'main') goLobby(); else if (btn.id === 'reload') location.reload(); else if (btn.id === 'exitvr') renderer.xr.getSession()?.end();
+    return;
+  }
   if (panel === P.lobby) {
     if (btn.id === 'exitvr') renderer.xr.getSession()?.end();
+    else if (btn.id === 'reload') location.reload();
     else { const t = TESTS.find((x) => x.id === btn.id); if (t?.ready) goTest(t.id); }
   } else if (panel === P.menu) {
     if (btn.id === 'reset') startTask(task.id); else if (btn.id === 'lobby') goLobby(); else startTask(btn.id);
@@ -668,7 +676,7 @@ function updateDesk(dt) {
 function setHover(hit) {
   for (const p of uiPanels) {
     const id = hit && hit.panel === p ? hit.btn?.id ?? null : null;
-    if (p.hover !== id) { p.hover = id; if (p === P.menu) drawMenu(); else if (p === P.lobby) drawLobby(); else drawConsole(); }
+    if (p.hover !== id) { p.hover = id; if (p === P.menu) drawMenu(); else if (p === P.lobby) drawLobby(); else if (p === P.sys) drawSys(); else drawConsole(); }
   }
 }
 
@@ -852,14 +860,33 @@ function drawLobby() {
   });
   const fy = 380 + TESTS.length * 160 + 10;
   if (renderer.xr.isPresenting) {
-    const bw = 360, bx = (W - bw) / 2;
-    rr(c, bx, fy, bw, 70, 18); c.fillStyle = p.hover === 'exitvr' ? '#4a4a60' : '#30303e'; c.fill();
-    c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `700 32px ${FONT}`; c.fillText('VR 나가기', W / 2, fy + 46);
-    p.buttons.push({ id: 'exitvr', x: bx, y: fy, w: bw, h: 70 });
+    const bw = 300; c.textAlign = 'center'; c.font = `700 32px ${FONT}`;
+    [['reload', '↻ 새로고침', W / 2 - bw - 15], ['exitvr', 'VR 나가기', W / 2 + 15]].forEach(([id, t, bx]) => {
+      rr(c, bx, fy, bw, 70, 18); c.fillStyle = p.hover === id ? '#4a4a60' : '#30303e'; c.fill();
+      c.fillStyle = '#fff'; c.fillText(t, bx + bw / 2, fy + 46); p.buttons.push({ id, x: bx, y: fy, w: bw, h: 70 });
+    });
   } else {
     c.textAlign = 'center'; c.fillStyle = '#8f8fa3'; c.font = `400 26px ${FONT}`; c.fillText('클릭해서 선택 · 화살표 키나 오른쪽 아래 버튼으로 시선 이동', W / 2, fy + 40);
   }
   c.textAlign = 'left';
+  p.commit();
+}
+
+function drawSys() {
+  const p = P.sys, c = p.ctx, W = p.w, H = p.h; c.clearRect(0, 0, W, H);
+  rr(c, 0, 0, W, H, 32); c.fillStyle = 'rgba(16,16,22,0.9)'; c.fill();
+  c.fillStyle = '#fff'; c.font = `700 34px ${FONT}`; c.fillText('메뉴', 32, 56);
+  c.fillStyle = brandGrad(c, 0, 0, W, 0); c.fillRect(32, 72, 90, 5);
+  p.buttons = [];
+  const items = [['main', '≡ 메인으로', true], ['reload', '↻ 새로고침', false], ['exitvr', 'VR 나가기', false]];
+  const vr = renderer.xr.isPresenting;
+  items.forEach(([id, t, prim], i) => {
+    const x = 32, y = 100 + i * 120, w = W - 64, h = 96, dis = id === 'exitvr' && !vr;
+    rr(c, x, y, w, h, 20);
+    c.fillStyle = dis ? 'rgba(40,40,48,0.6)' : p.hover === id ? (prim ? brandGrad(c, x, y, x + w, y) : '#4a4a60') : prim ? BRAND.deep : '#30303e'; c.fill();
+    c.fillStyle = dis ? '#6d6d7a' : '#fff'; c.font = `700 40px ${FONT}`; c.textAlign = 'center'; c.fillText(t, W / 2, y + 62); c.textAlign = 'left';
+    if (!dis) p.buttons.push({ id, x, y, w, h });
+  });
   p.commit();
 }
 function setMode(m) {
@@ -869,7 +896,7 @@ function setMode(m) {
   scene.background.set(m === 'lobby' ? 0x0d0d0f : 0xdfe3e8);
   if (!renderer.xr.isPresenting) { desk.look.yaw = 0; desk.look.pitch = m === 'lobby' ? -0.05 : DESK_CAM.pitch; initDeskHands(); }
   history.replaceState(null, '', m === 'lobby' ? location.pathname : location.pathname + '#t1');
-  drawLobby(); drawMenu();
+  drawLobby(); drawMenu(); drawSys();
 }
 function goLobby() { setMode('lobby'); }
 function goTest(id) { setMode('test'); if (!task) startTask('T11'); }
@@ -904,8 +931,8 @@ enterBtn?.addEventListener('click', async () => {
     renderer.xr.setFoveation(1);
     await renderer.xr.setSession(session);
     overlay.style.display = 'none';
-    camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); drawLobby();
-    session.addEventListener('end', () => { rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.copy(DESK_CAM.pos); setTimeout(drawLobby, 0); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
+    camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); drawLobby(); drawSys();
+    session.addEventListener('end', () => { rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.copy(DESK_CAM.pos); setTimeout(() => { drawLobby(); drawSys(); }, 0); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
   } catch (e) { xrMsg.textContent = 'VR 시작 실패: ' + e.message; }
 });
 skipBtn?.addEventListener('click', () => { audio(); overlay.style.display = 'none'; });
