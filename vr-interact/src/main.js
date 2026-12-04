@@ -8,7 +8,7 @@ import { Hand, POSES, makeGloveMaterial } from './hands.js';
 import { Panel, rr, brandGrad, wrapText, makeRay, BRAND, FONT } from './ui.js';
 import * as MD from './models.js';
 
-const VERSION = 'v0.5';
+const VERSION = 'v0.6';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 
@@ -319,19 +319,12 @@ function startTask(id) {
 }
 
 
-// ---------------- grab markers ----------------
-// Pulsing glow ring + floating label over every grab point that is active right now. Drawn on top of everything
-// (depthTest off) so they stay visible behind drapes and hands. Green when a hand is close enough to grab.
-const LABELS = { sheath: '왼손으로 잡아 고정', catheter: '오른손으로 잡기', connector: '잡기', collar: '잡고 비틀기', syringe: '잡기' };
-function ringTex() {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d');
-  const g = c.createRadialGradient(128, 128, 40, 128, 128, 128);
-  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,0.0)'); g.addColorStop(0.68, 'rgba(255,255,255,1)');
-  g.addColorStop(0.8, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = g; c.fillRect(0, 0, 256, 256);
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(128, 128, 16, 0, 7); c.fill();
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
+// ---------------- grab / action cues (3D) ----------------
+// Each active grab point gets a shaded 3D cue that acts out the motion: a bobbing arrow pointing down at the
+// grip spot, a ring around it, and once held an animated arrow for the next motion (push, plug in, twist, press).
+// A faint x-ray copy (depthTest off) keeps cues visible behind drapes and hands. Green when a hand is in reach.
+const LABELS = { sheath: ['왼손으로 잡아 고정', '그대로 잡고 있기'], catheter: ['오른손으로 잡기', '시스 쪽으로 밀기'],
+  connector: ['잡기', '포트에 꽂기'], collar: ['잡기', '손목 90° 비틀기'], syringe: ['잡기', '트리거 깊이로 주입'] };
 function labelTex(text) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160; const c = cv.getContext('2d');
   c.font = `700 52px ${FONT}`; const w = Math.min(500, c.measureText(text).width + 60);
@@ -340,29 +333,84 @@ function labelTex(text) {
   c.beginPath(); c.moveTo(232, 100); c.lineTo(280, 100); c.lineTo(256, 150); c.closePath(); c.fillStyle = BRAND.purple; c.fill();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const RING_TEX = ringTex();
-const markers = new Map();
-function markerFor(g) {
-  let m = markers.get(g); if (m) return m;
-  const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: RING_TEX, color: 0xb845f8, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
-  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(LABELS[g.id] || '잡기'), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
-  ring.renderOrder = 999; label.renderOrder = 1000; label.scale.set(0.2, 0.0625, 1);
-  world.add(ring); world.add(label); m = { ring, label }; markers.set(g, m); return m;
+const C_IDLE = 0xb845f8, C_HOT = 0x2bd67b, C_WAIT = 0x8a8a9a;
+function cueMats() {
+  return { solid: new THREE.MeshStandardMaterial({ color: C_IDLE, emissive: C_IDLE, emissiveIntensity: 0.55, roughness: 0.3, metalness: 0.15 }),
+    xray: new THREE.MeshBasicMaterial({ color: C_IDLE, transparent: true, opacity: 0.28, depthTest: false, depthWrite: false, toneMapped: false }) };
 }
+function dual(parent, geo, mats) { const a = new THREE.Mesh(geo, mats.solid), b = new THREE.Mesh(geo, mats.xray); b.renderOrder = 998; parent.add(a); parent.add(b); return parent; }
+function arrowGeo(len = 0.055) { // along +Y, tip at +Y end
+  const shaft = new THREE.CylinderGeometry(0.0042, 0.0042, len - 0.022, 14); shaft.translate(0, (len - 0.022) / 2, 0);
+  const head = new THREE.ConeGeometry(0.011, 0.022, 18); head.translate(0, len - 0.011, 0);
+  return [shaft, head];
+}
+function makeArrow(mats, len) { const g = new THREE.Group(); for (const geo of arrowGeo(len)) dual(g, geo, mats); return g; }
+function makeRing(mats, r = 0.03) { return dual(new THREE.Group(), new THREE.TorusGeometry(r, 0.0035, 12, 48), mats); }
+function makeTwist(mats, r = 0.03) { // 3/4 circle around +Z with an arrow head at the end
+  const g = new THREE.Group(); dual(g, new THREE.TorusGeometry(r, 0.0048, 10, 40, Math.PI * 1.5), mats);
+  const head = new THREE.ConeGeometry(0.013, 0.026, 16); head.rotateZ(Math.PI); head.translate(r, 0, 0); // at angle 0, pointing -Y (clockwise travel)
+  const hg = new THREE.Group(); dual(hg, head, mats); g.add(hg); return g;
+}
+const Y = V3(0, 1, 0), Zp = V3(0, 0, 1);
+const cues = new Map();
+function cueFor(g) {
+  let m = cues.get(g); if (m) return m;
+  const mats = cueMats(); const root = new THREE.Group(); world.add(root);
+  const down = makeArrow(mats, 0.06); down.rotation.x = Math.PI; root.add(down); // points down at the grip
+  const ring = makeRing(mats); root.add(ring);
+  const act = g.id === 'collar' ? makeTwist(mats, 0.042) : makeArrow(mats, 0.07); world.add(act);
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  label.renderOrder = 1000; label.scale.set(0.2, 0.0625, 1); world.add(label);
+  m = { mats, root, down, ring, act, label, texIdle: labelTex(LABELS[g.id]?.[0] || '잡기'), texHeld: labelTex(LABELS[g.id]?.[1] || '잡기') };
+  cues.set(g, m); return m;
+}
+const _qa = new THREE.Quaternion();
 function updateMarkers(time) {
   const near = new Set(HS().map(hoverGrab).filter(Boolean));
   for (const g of grabbables) {
-    const m = markerFor(g);
+    const m = cueFor(g);
     const held = HS().some((h) => h.holding === g);
-    const on = mode === 'test' && g.enabled() && !held;
-    m.ring.visible = m.label.visible = on; if (!on) continue;
+    const en = mode === 'test' && g.enabled();
+    const showGrab = en && !held;
+    // which follow-up motion to act out (shown while held, or for the twist as soon as it is the target)
+    let act = null;
+    if (en) {
+      if (g.id === 'catheter' && (held || sim.stab)) act = { pos: A.clone().addScaledVector(OUT, 0.2), dir: D_IN, travel: 0.08 };
+      else if (g.id === 'connector' && held) { const pw = portWorld(), cp = connector.getWorldPosition(new THREE.Vector3()); const d = pw.clone().sub(cp); const L = d.length(); if (L > 0.03) act = { pos: cp.clone().addScaledVector(d.normalize(), 0.03), dir: d, travel: Math.min(0.08, L - 0.05) }; }
+      else if (g.id === 'collar') act = { twist: true };
+      else if (g.id === 'syringe' && held) { const dir = V3(0, 0, -1).applyQuaternion(syringe.quaternion); act = { pos: syringe.localToWorld(V3(0, 0.03, syringe.userData.L / 2 + 0.05)), dir, travel: 0.03 }; }
+    }
+    m.root.visible = showGrab; m.act.visible = !!act; m.label.visible = en;
+    if (!en) continue;
+    const wait = g.id === 'catheter' && !sim.stab;
+    const hot = near.has(g) && !held;
+    const col = hot ? C_HOT : wait ? C_WAIT : C_IDLE;
+    m.mats.solid.color.setHex(col); m.mats.solid.emissive.setHex(col); m.mats.xray.color.setHex(col);
+    m.mats.solid.emissiveIntensity = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(time * 6));
     const p = g.id === 'catheter' ? A.clone().addScaledVector(OUT, 0.16) : g.point();
-    const wait = g.id === 'catheter' && !sim.stab; // catheter: first stabilise the sheath with the left hand
-    const hot = near.has(g);
-    const pulse = 0.5 + 0.5 * Math.sin(time * 6);
-    m.ring.position.copy(p); m.ring.scale.setScalar((hot ? 0.1 : 0.065 + pulse * 0.035));
-    m.ring.material.color.set(hot ? 0x2bd67b : wait ? 0x8a8a9a : 0xb845f8); m.ring.material.opacity = wait ? 0.6 : 1;
-    m.label.position.copy(p).add(V3(0, 0.095 + Math.sin(time * 3) * 0.01, 0)); m.label.material.opacity = wait ? 0.45 : 1;
+    if (showGrab) {
+      m.root.position.copy(p);
+      m.down.position.set(0, 0.1 + 0.018 * Math.sin(time * 4), 0);
+      // ring lies across the part's long axis so it reads as "grab here"
+      const axis = g.id === 'sheath' || g.id === 'catheter' ? OUT : g.id === 'syringe' ? V3(0, 0, 1).applyQuaternion(syringe.quaternion) : V3(0, 0, 1).applyQuaternion(connector.quaternion);
+      m.ring.quaternion.setFromUnitVectors(Zp, axis.clone().normalize());
+      m.ring.scale.setScalar(hot ? 1.25 : 1 + 0.12 * Math.sin(time * 6));
+    }
+    if (act?.twist) {
+      const axis = V3(0, 0, 1).applyQuaternion(connector.getWorldQuaternion(_qa)).normalize();
+      m.act.position.copy(connector.localToWorld(V3(0, 0, -0.005)));
+      m.act.quaternion.setFromUnitVectors(Zp, axis);
+      m.act.rotateZ(-((time * 2.2) % (Math.PI / 2)) + 0.3); // sweeps in the turning direction
+    } else if (act) {
+      const k = (time * 0.9) % 1; const dir = act.dir.clone().normalize();
+      m.act.position.copy(act.pos).addScaledVector(dir, k * act.travel);
+      m.act.quaternion.setFromUnitVectors(Y, dir);
+      m.act.scale.setScalar(k < 0.15 ? k / 0.15 : k > 0.85 ? (1 - k) / 0.15 : 1);
+    }
+    if (m.lastHeld !== held || !m.label.material.map) { m.label.material.map = held ? m.texHeld : m.texIdle; m.label.material.needsUpdate = true; m.lastHeld = held; }
+    const lp = held && act && !act.twist ? act.pos.clone() : p.clone();
+    m.label.position.copy(lp).add(V3(0, (showGrab ? 0.18 : 0.08) + Math.sin(time * 3) * 0.006, 0));
+    m.label.material.opacity = wait ? 0.5 : 1;
   }
 }
 
