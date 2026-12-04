@@ -8,7 +8,7 @@ import { Hand, POSES, makeGloveMaterial } from './hands.js';
 import { Panel, rr, brandGrad, wrapText, makeRay, BRAND, FONT } from './ui.js';
 import * as MD from './models.js';
 
-const VERSION = 'v0.1';
+const VERSION = 'v0.2';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 
@@ -31,6 +31,9 @@ scene.environmentIntensity = 0.6;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8896, 0.55));
 const key = new THREE.DirectionalLight(0xfff8f0, 1.6); key.position.set(0.6, 3, 0.4); scene.add(key);
 
+// world = cath-lab test scene ('조작테스트 연계 1'), lobby = test-select menu
+const world = new THREE.Group(); scene.add(world);
+const lobby = new THREE.Group(); scene.add(lobby);
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.02, 50);
 const rig = new THREE.Group(); rig.add(camera); scene.add(rig);
 const DESK_CAM = { pos: V3(0.08, 1.6, 0.38), yaw: 0, pitch: -0.42 };
@@ -62,36 +65,39 @@ const P = {
   imaging: new Panel(0.6, 0.42, 1000),
   vitals: new Panel(0.6, 0.42, 1000),
   console: new Panel(0.3, 0.2, 2200),
-  menu: new Panel(0.44, 0.40, 2000, { transparent: true }),
+  menu: new Panel(0.44, 0.44, 2000, { transparent: true }),
+  lobby: new Panel(1.3, 1.0, 1000, { transparent: true }),
 };
-const uiPanels = [P.console, P.menu];
+const uiPanels = [P.console, P.menu, P.lobby];
+const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+const activePanels = () => uiPanels.filter((p) => shown(p.mesh));
 
 // ---------------- world ----------------
-MD.buildRoom(scene);
-MD.buildTable(scene);
-MD.buildMonitorBoom(scene, P);
-MD.buildSurgicalLight(scene);
-const tray = MD.buildTray(scene);
-const cons = MD.buildConsole(scene, P.console);
-const pump = MD.buildPump(scene);
+MD.buildRoom(world);
+MD.buildTable(world);
+MD.buildMonitorBoom(world, P);
+MD.buildSurgicalLight(world);
+const tray = MD.buildTray(world);
+const cons = MD.buildConsole(world, P.console);
+const pump = MD.buildPump(world);
 // menu panel floating to the left-front
-P.menu.mesh.position.set(0.92, 1.42, -0.02); P.menu.mesh.rotation.set(-0.1, -1.1, 0, 'YXZ'); scene.add(P.menu.mesh);
+P.menu.mesh.position.set(0.92, 1.42, -0.02); P.menu.mesh.rotation.set(-0.1, -1.1, 0, 'YXZ'); world.add(P.menu.mesh);
 
 // access site + sheath
 const S = V3(0.22, 0, -0.515); S.y = MD.drapeY(S.x, S.z) + 0.001;
 const D_IN = V3(-1, -0.28, -0.04).normalize(); // into the body
 const sheath = MD.buildSheath();
 sheath.position.copy(S); sheath.lookAt(S.clone().sub(D_IN)); // +Z points out of the body (lookAt aims +Z)
-scene.add(sheath);
+world.add(sheath);
 const OUT = D_IN.clone().negate();
 const A = S.clone().addScaledVector(OUT, 0.072); // valve exit
 
 // catheter
-const yhub = MD.buildYHub(); scene.add(yhub);
+const yhub = MD.buildYHub(); world.add(yhub);
 const H0 = V3(0.8, 0, -0.5); H0.y = MD.drapeY(H0.x, H0.z) + 0.009;
 const H1 = V3(0.6, 0, -0.47); H1.y = MD.drapeY(H1.x, H1.z) + 0.009;
 yhub.rotation.set(-1.0, 0, 0);
-const catheterMesh = MD.tubeFrom([A, A.clone().addScaledVector(OUT, 0.1), H0], 0.0026, MD.M.catheter, 80); scene.add(catheterMesh);
+const catheterMesh = MD.tubeFrom([A, A.clone().addScaledVector(OUT, 0.1), H0], 0.0026, MD.M.catheter, 80); world.add(catheterMesh);
 const STRAIGHT = 0.26;
 function catheterPoints(p) {
   const hp = H0.clone().lerp(H1, p);
@@ -105,20 +111,20 @@ function catheterPoints(p) {
 }
 
 // connector + line from pump
-const connector = MD.buildConnector(); scene.add(connector);
+const connector = MD.buildConnector(); world.add(connector);
 const CONN_HOME = { pos: V3(0.43, tray.userData.top + 0.006, -0.1), rot: new THREE.Euler(0, 1.2, Math.PI / 2) };
-const lineMesh = MD.tubeFrom([V3(0, 1, 0), V3(0, 1.1, 0), V3(0, 1.2, 0)], 0.0022, MD.M.clearTube, 48); scene.add(lineMesh);
+const lineMesh = MD.tubeFrom([V3(0, 1, 0), V3(0, 1.1, 0), V3(0, 1.2, 0)], 0.0022, MD.M.clearTube, 48); world.add(lineMesh);
 // syringe + inflation line to the Y-hub cap
-const syringe = MD.buildSyringe(); scene.add(syringe);
+const syringe = MD.buildSyringe(); world.add(syringe);
 const SYR_HOME = { pos: V3(0.6, tray.userData.top + 0.012, -0.22), rot: new THREE.Euler(0, -0.4, 0).reorder('YXZ') };
-const syrLine = MD.tubeFrom([V3(0, 1, 0), V3(0, 1.1, 0), V3(0, 1.2, 0)], 0.002, MD.M.clearTube, 40); scene.add(syrLine);
+const syrLine = MD.tubeFrom([V3(0, 1, 0), V3(0, 1.1, 0), V3(0, 1.2, 0)], 0.002, MD.M.clearTube, 40); world.add(syrLine);
 
 // ghost target at the Y-hub port
 const ghost = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0025, 10, 32), new THREE.MeshBasicMaterial({ color: 0xb845f8, transparent: true, opacity: 0.85, toneMapped: false }));
-scene.add(ghost);
+world.add(ghost);
 // stabilise hint ring at sheath hub
-const hint = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0025, 10, 32), ghost.material.clone()); scene.add(hint);
-const hint2 = hint.clone(); hint2.material = ghost.material.clone(); scene.add(hint2);
+const hint = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0025, 10, 32), ghost.material.clone()); world.add(hint);
+const hint2 = hint.clone(); hint2.material = ghost.material.clone(); world.add(hint2);
 
 // ---------------- hands ----------------
 const glove = makeGloveMaterial();
@@ -355,7 +361,7 @@ function placeHand(hs) {
 const raycaster = new THREE.Raycaster();
 function uiHit(origin, dir) {
   raycaster.set(origin, dir); raycaster.far = 4;
-  const hits = raycaster.intersectObjects(uiPanels.map((p) => p.mesh), false);
+  const hits = raycaster.intersectObjects(activePanels().map((p) => p.mesh), false);
   if (!hits.length) return null;
   const h = hits[0]; const panel = h.object.userData.panel;
   return { panel, point: h.point, btn: panel.hit(h.uv), dist: h.distance };
@@ -363,8 +369,11 @@ function uiHit(origin, dir) {
 function pressButton(panel, btn) {
   if (!btn) return;
   SFX.click();
-  if (panel === P.menu) {
-    if (btn.id === 'reset') startTask(task.id); else startTask(btn.id);
+  if (panel === P.lobby) {
+    if (btn.id === 'exitvr') renderer.xr.getSession()?.end();
+    else { const t = TESTS.find((x) => x.id === btn.id); if (t?.ready) goTest(t.id); }
+  } else if (panel === P.menu) {
+    if (btn.id === 'reset') startTask(task.id); else if (btn.id === 'lobby') goLobby(); else startTask(btn.id);
   } else if (panel === P.console) {
     if (btn.id === 'mode') { sim.popup = !sim.popup; }
     else if (btn.id === 'close') sim.popup = false;
@@ -383,7 +392,7 @@ function drawMenu() {
   rr(c, 0, 0, W, H, 40); c.fillStyle = 'rgba(16,16,22,0.9)'; c.fill();
   c.fillStyle = brandGrad(c, 0, 0, W, 0); c.fillRect(40, 120, 220, 8);
   c.fillStyle = '#fff'; c.font = `900 54px Roboto, ${FONT}`; c.fillText('HIVELAB', 40, 100);
-  c.font = `700 40px ${FONT}`; c.fillStyle = '#d9d2ff'; c.fillText('상호작용 타입 샘플', 300, 98);
+  c.font = `700 40px ${FONT}`; c.fillStyle = '#d9d2ff'; c.fillText('조작테스트 연계 1', 300, 98);
   p.buttons = [];
   TASKS.forEach((t, i) => {
     const x = 40, y = 165 + i * 118, w = W - 80, h = 100;
@@ -398,7 +407,10 @@ function drawMenu() {
   rr(c, 40, ry, 260, 70, 18); c.fillStyle = p.hover === 'reset' ? '#4a4a60' : '#30303e'; c.fill();
   c.fillStyle = '#fff'; c.font = `700 34px ${FONT}`; c.fillText('↻ 다시 하기', 72, ry + 47);
   p.buttons.push({ id: 'reset', x: 40, y: ry, w: 260, h: 70 });
-  c.fillStyle = '#9a9ab0'; c.font = `400 26px ${FONT}`; c.fillText('레이저 + 트리거, 또는 검지로 터치', 330, ry + 46);
+  rr(c, 320, ry, 260, 70, 18); c.fillStyle = p.hover === 'lobby' ? '#4a4a60' : '#30303e'; c.fill();
+  c.fillStyle = '#fff'; c.font = `700 34px ${FONT}`; c.fillText('≡ 로비로', 362, ry + 47);
+  p.buttons.push({ id: 'lobby', x: 320, y: ry, w: 260, h: 70 });
+  c.fillStyle = '#9a9ab0'; c.font = `400 26px ${FONT}`; c.fillText('레이저 + 트리거, 또는 검지로 터치', 40, ry + 112);
   p.commit();
 }
 
@@ -571,7 +583,9 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Tab') { e.preventDefault(); const prev = hands[desk.active]; if (desk.mouseDown) { prev.latched = true; } desk.active = desk.active === 'right' ? 'left' : 'right'; const now = hands[desk.active]; if (now.latched) { now.latched = false; desk.mouseDown = now.in.grip > 0.5; if (!desk.mouseDown) now.in.grip = 0; } }
   if (e.code === 'KeyG') { const hs = hands[desk.active]; hs.latched = !hs.latched; hs.in.grip = hs.latched ? 1 : (desk.mouseDown ? 1 : 0); }
   if (e.code === 'KeyR') initDeskHands();
-  const n = '12345'.indexOf(e.key); if (n >= 0) startTask(TASKS[n].id);
+  if (e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.code === 'Escape' && mode === 'test') goLobby();
+  const n = '12345'.indexOf(e.key); if (n >= 0 && mode === 'test') startTask(TASKS[n].id);
 });
 addEventListener('keyup', (e) => { desk.keys[e.code] = false; });
 
@@ -579,7 +593,7 @@ function updateDesk(dt) {
   // camera look with arrows
   const k = desk.keys;
   if (k.ArrowLeft) desk.look.yaw += dt * 1.2; if (k.ArrowRight) desk.look.yaw -= dt * 1.2;
-  if (k.ArrowUp) desk.look.pitch = clamp(desk.look.pitch + dt, -1.2, 0.6); if (k.ArrowDown) desk.look.pitch = clamp(desk.look.pitch - dt, -1.2, 0.6);
+  if (k.ArrowUp) desk.look.pitch = clamp(desk.look.pitch + dt, -1.3, 1.1); if (k.ArrowDown) desk.look.pitch = clamp(desk.look.pitch - dt, -1.3, 1.1);
   if (!desk.freeze) camera.rotation.set(desk.look.pitch, desk.look.yaw, 0, 'YXZ');
   // active hand follows mouse on a sphere at depth
   const hs = hands[desk.active];
@@ -606,7 +620,7 @@ function updateDesk(dt) {
 function setHover(hit) {
   for (const p of uiPanels) {
     const id = hit && hit.panel === p ? hit.btn?.id ?? null : null;
-    if (p.hover !== id) { p.hover = id; if (p === P.menu) drawMenu(); else drawConsole(); }
+    if (p.hover !== id) { p.hover = id; if (p === P.menu) drawMenu(); else if (p === P.lobby) drawLobby(); else drawConsole(); }
   }
 }
 
@@ -619,6 +633,34 @@ function readXR(hs) {
   if (anyTouch) touchSupported = true;
   hs.in.triggerTouched = touchSupported ? (b[0].touched || hs.in.trigger > 0.02) : true;
   hs.in.thumbTouched = touchSupported ? [3, 4, 5, 6].some((i) => b[i] && (b[i].touched || b[i].pressed)) : true;
+}
+
+
+// ---------------- thumbstick locomotion (XR) ----------------
+// left stick = walk (head-relative), right stick left/right = 30° snap turn. Grip/trigger stay for grabbing.
+// Walking pauses while a hand holds something so the hand does not tear off a fixed object.
+const loco = { armed: true };
+function updateLocomotion(dt) {
+  const L = hands.left.source?.gamepad, R = hands.right.source?.gamepad;
+  const ax = (gp) => gp?.axes?.length >= 4 ? [gp.axes[2], gp.axes[3]] : [gp?.axes?.[0] ?? 0, gp?.axes?.[1] ?? 0];
+  if (L && !HS().some((h) => h.holding)) {
+    const [x, y] = ax(L); const mag = Math.hypot(x, y);
+    if (mag > 0.15) {
+      const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, V3(0, 1, 0));
+      const sp = 1.4 * dt * Math.min(1, (mag - 0.15) / 0.85) / mag;
+      rig.position.addScaledVector(fwd, -y * sp).addScaledVector(right, x * sp);
+      rig.position.x = clamp(rig.position.x, -2.6, 2.6); rig.position.z = clamp(rig.position.z, -2.4, 2.6);
+    }
+  }
+  if (R) {
+    const [x] = ax(R);
+    if (loco.armed && Math.abs(x) > 0.7) {
+      loco.armed = false;
+      const head = camera.getWorldPosition(new THREE.Vector3()); const ang = (x > 0 ? -1 : 1) * Math.PI / 6;
+      rig.position.sub(head).applyAxisAngle(V3(0, 1, 0), ang).add(head); rig.rotateY(ang);
+    } else if (Math.abs(x) < 0.3) loco.armed = true;
+  }
 }
 
 // ---------------- per-frame interaction ----------------
@@ -648,7 +690,7 @@ function updateHand(hs, dt) {
   if (!hs.holding && hs.visual) {
     const tip = hs.visual.tipWorld(new THREE.Vector3());
     let pressed = false;
-    for (const p of uiPanels) {
+    for (const p of activePanels()) {
       const l = p.mesh.worldToLocal(tip.clone());
       const gw = p.mesh.geometry.parameters.width / 2, gh = p.mesh.geometry.parameters.height / 2;
       if (Math.abs(l.x) < gw && Math.abs(l.y) < gh && l.z < 0.008 && l.z > -0.03) {
@@ -668,7 +710,7 @@ function updateHand(hs, dt) {
   const inp = Object.assign({}, hs.in);
   if (!hold && hs.hover && renderer.xr.isPresenting && !touchSupported) { inp.triggerTouched = hs.in.trigger > 0.05; }
   if (!renderer.xr.isPresenting) { // desktop: show point pose when near a UI panel
-    const near = uiPanels.some((p) => p.mesh.getWorldPosition(new THREE.Vector3()).distanceTo(handPoint(hs)) < 0.28);
+    const near = activePanels().some((p) => p.mesh.getWorldPosition(new THREE.Vector3()).distanceTo(handPoint(hs)) < 0.28);
     if (near && !hold) { inp.triggerTouched = false; }
   }
   hs.visual?.update(dt, inp, hold);
@@ -680,7 +722,7 @@ const clock = { t0: performance.now(), last: performance.now(), elapsedTime: 0, 
 let tAcc = 0, last = { p: -1 }, frame = 0;
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05); const time = clock.elapsedTime; frame++;
-  if (renderer.xr.isPresenting) { for (const hs of HS()) readXR(hs); } else updateDesk(dt);
+  if (renderer.xr.isPresenting) { for (const hs of HS()) readXR(hs); updateLocomotion(dt); } else updateDesk(dt);
   for (const hs of HS()) updateHand(hs, dt);
 
   // world updates
@@ -721,6 +763,69 @@ function loop() {
   renderer.render(scene, camera);
 }
 
+
+// ---------------- lobby ----------------
+// Each test is one entry. Add a new test here (and its own world group) to list it in the lobby.
+const TESTS = [
+  { id: 't1', title: '조작테스트 연계 1', sub: '카테터 삽입 · 라인 연결 · 잠금 링 · 풍선 팽창 · 콘솔 모드 선택', tags: 'T11 · T08 · T09 · T14 · T02', ready: true },
+  { id: 't2', title: '조작테스트 연계 2', sub: '다음 테스트 준비 중', tags: '', ready: false },
+];
+let mode = 'lobby';
+{
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.9 }));
+  floor.rotation.x = -Math.PI / 2; lobby.add(floor);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 8; const cx = cv.getContext('2d');
+  cx.fillStyle = brandGrad(cx, 0, 0, 512, 0); cx.fillRect(0, 0, 512, 8);
+  const rtex = new THREE.CanvasTexture(cv); rtex.colorSpace = THREE.SRGBColorSpace;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.2, 96, 1), new THREE.MeshBasicMaterial({ map: rtex, toneMapped: false, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.006; lobby.add(ring); lobby.userData.ring = ring;
+  P.lobby.mesh.position.set(0.04, 1.42, -0.95); lobby.add(P.lobby.mesh);
+}
+function drawLobby() {
+  const p = P.lobby, c = p.ctx, W = p.w, H = p.h; c.clearRect(0, 0, W, H);
+  c.textAlign = 'center';
+  c.fillStyle = '#fff'; c.font = `900 84px Roboto, ${FONT}`; c.fillText('HIVELAB', W / 2, 110);
+  c.fillStyle = brandGrad(c, W / 2 - 160, 0, W / 2 + 160, 0); c.fillRect(W / 2 - 160, 138, 320, 6);
+  c.fillStyle = '#cfcfe0'; c.font = `300 34px ${FONT}`; c.fillText('Hybrid Digital Solution.', W / 2, 196);
+  rr(c, 150, 236, W - 300, 110, 24); c.fillStyle = 'rgba(16,16,22,0.88)'; c.fill();
+  c.fillStyle = '#fff'; c.font = `700 46px ${FONT}`; c.fillText('VR 조작 테스트', W / 2, 290);
+  c.fillStyle = '#b9b9c9'; c.font = `300 28px ${FONT}`; c.fillText('의료기기 VR 상호작용 타입 검증용 테스트 모음', W / 2, 330);
+  c.textAlign = 'left';
+  p.buttons = [];
+  TESTS.forEach((t, i) => {
+    const x = 210, y = 380 + i * 160, w = W - 420, h = 140;
+    const hov = p.hover === t.id && t.ready;
+    rr(c, x, y, w, h, 24); c.fillStyle = !t.ready ? 'rgba(28,28,33,0.55)' : hov ? brandGrad(c, x, y, x + w, y) : '#1c1c21'; c.fill();
+    if (t.ready && !hov) { c.strokeStyle = brandGrad(c, x, y, x + w, y); c.lineWidth = 3; rr(c, x + 1.5, y + 1.5, w - 3, h - 3, 23); c.stroke(); }
+    c.fillStyle = t.ready ? '#fff' : '#6d6d7a'; c.font = `700 44px ${FONT}`; c.fillText(`${i + 1}. ${t.title}`, x + 36, y + 60);
+    c.font = `400 27px ${FONT}`; c.fillStyle = t.ready ? (hov ? '#fff' : '#b9b9c9') : '#5c5c68'; c.fillText(t.sub, x + 36, y + 102);
+    if (t.tags) { c.textAlign = 'right'; c.font = `700 26px Roboto, ${FONT}`; c.fillStyle = hov ? '#fff' : '#9d8cff'; c.fillText(t.tags, x + w - 32, y + 60); c.textAlign = 'left'; }
+    if (t.ready) p.buttons.push({ id: t.id, x, y, w, h });
+  });
+  const fy = 380 + TESTS.length * 160 + 10;
+  if (renderer.xr.isPresenting) {
+    const bw = 360, bx = (W - bw) / 2;
+    rr(c, bx, fy, bw, 70, 18); c.fillStyle = p.hover === 'exitvr' ? '#4a4a60' : '#30303e'; c.fill();
+    c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `700 32px ${FONT}`; c.fillText('VR 나가기', W / 2, fy + 46);
+    p.buttons.push({ id: 'exitvr', x: bx, y: fy, w: bw, h: 70 });
+  } else {
+    c.textAlign = 'center'; c.fillStyle = '#8f8fa3'; c.font = `400 26px ${FONT}`; c.fillText('클릭해서 선택 · 화살표 키나 오른쪽 아래 버튼으로 시선 이동', W / 2, fy + 40);
+  }
+  c.textAlign = 'left';
+  p.commit();
+}
+function setMode(m) {
+  mode = m; for (const hs of HS()) if (hs.holding) release(hs, true);
+  rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
+  world.visible = m === 'test'; lobby.visible = m === 'lobby';
+  scene.background.set(m === 'lobby' ? 0x0d0d0f : 0xdfe3e8);
+  if (!renderer.xr.isPresenting) { desk.look.yaw = 0; desk.look.pitch = m === 'lobby' ? -0.05 : DESK_CAM.pitch; initDeskHands(); }
+  history.replaceState(null, '', m === 'lobby' ? location.pathname : location.pathname + '#t1');
+  drawLobby(); drawMenu();
+}
+function goLobby() { setMode('lobby'); }
+function goTest(id) { setMode('test'); if (!task) startTask('T11'); }
+
 // ---------------- boot ----------------
 async function boot() {
   try { await Promise.all([document.fonts.load(`700 40px "Noto Sans KR"`), document.fonts.load(`400 30px "Noto Sans KR"`), document.fonts.load(`900 40px Roboto`), document.fonts.load(`300 60px Roboto`)]); } catch (e) { }
@@ -728,11 +833,12 @@ async function boot() {
   const [l, r] = await Promise.all([loader.loadAsync('assets/left.glb'), loader.loadAsync('assets/right.glb')]);
   hands.left.visual = new Hand(l.scene, 'left', glove); scene.add(hands.left.visual.root);
   hands.right.visual = new Hand(r.scene, 'right', glove); scene.add(hands.right.visual.root);
-  const q = new URLSearchParams(location.search).get('task') || location.hash.slice(1).toUpperCase();
+  const q = (new URLSearchParams(location.search).get('task') || location.hash.slice(1)).toUpperCase();
   startTask(TASKS.some((t) => t.id === q) ? q : 'T11');
   drawMenu(); drawConsole(); drawSteps();
+  setMode(q === 'T1' || TASKS.some((t) => t.id === q) ? 'test' : 'lobby');
   renderer.setAnimationLoop(loop);
-  window.SIM = { hands, sim, startTask, TASKS, camera, tryGrab, release, desk, scene, renderer, grabbables, A, OUT, S, portWorld, pressButton, P };
+  window.SIM = { hands, sim, startTask, TASKS, TESTS, goLobby, goTest, get mode() { return mode; }, camera, tryGrab, release, desk, scene, renderer, grabbables, A, OUT, S, portWorld, pressButton, P };
   document.getElementById('loading')?.remove();
 }
 boot();
@@ -750,10 +856,15 @@ enterBtn?.addEventListener('click', async () => {
     renderer.xr.setFoveation(1);
     await renderer.xr.setSession(session);
     overlay.style.display = 'none';
-    camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
-    session.addEventListener('end', () => { camera.position.copy(DESK_CAM.pos); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
+    camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); drawLobby();
+    session.addEventListener('end', () => { rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.copy(DESK_CAM.pos); setTimeout(drawLobby, 0); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
   } catch (e) { xrMsg.textContent = 'VR 시작 실패: ' + e.message; }
 });
 skipBtn?.addEventListener('click', () => { audio(); overlay.style.display = 'none'; });
+// on-screen arrow pad (PC): hold to look up/down/left/right
+document.querySelectorAll('#pad button').forEach((b) => {
+  const k = b.dataset.k, on = (e) => { e.preventDefault(); desk.keys[k] = true; }, off = () => { desk.keys[k] = false; };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+});
 document.getElementById('helpBtn')?.addEventListener('click', (e) => { const h = document.getElementById('help'); h.classList.toggle('min'); e.target.textContent = h.classList.contains('min') ? '도움말 열기' : '도움말 접기'; });
-document.getElementById('ver').textContent = 'HIVELAB · interaction sample ' + VERSION;
+document.getElementById('ver').textContent = 'HIVELAB · VR 조작 테스트 ' + VERSION;

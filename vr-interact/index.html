@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HIVELAB · VR 상호작용 타입 샘플</title>
+<title>HIVELAB · VR 조작 테스트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Roboto:wght@300;900&display=swap" rel="stylesheet">
 <style>
@@ -21,17 +21,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0f;font-family:"N
 #enter h1{font:700 18px "Noto Sans KR",sans-serif;margin:0 0 16px;color:#e4dcff}
 #enter p{margin:10px 0 0;font-size:14px;color:#cfe3e4;line-height:1.5}
 #ver{position:fixed;right:12px;top:10px;z-index:10;color:#fff;opacity:.6;font-size:12px;text-shadow:0 1px 2px #000}
+#pad{position:fixed;right:14px;bottom:14px;z-index:10;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px}
+#pad button{width:48px;height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(16,16,18,.78);color:#fff;font:700 20px Roboto,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad button:active{background:#6118DE}
+#pad .up{grid-column:2;grid-row:1}#pad .left{grid-column:1;grid-row:2}#pad .down{grid-column:2;grid-row:2}#pad .right{grid-column:3;grid-row:2}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;z-index:5}
 </style>
 </head>
 <body>
 <div id="loading">불러오는 중…</div>
-<div id="help"><p><b>HIVELAB</b> · VR 상호작용 타입 샘플<br>
+<div id="help"><p><b>HIVELAB</b> · VR 조작 테스트<br>
+<b>로비</b>: 테스트를 골라 들어가고, 테스트 안의 메뉴 <b>≡ 로비로</b>(PC는 <kbd>Esc</kbd>)로 돌아옵니다.<br>
 <b>VR(퀘스트)</b>: <b>그립</b>으로 잡기, <b>트리거</b>로 누르기·주입. 손은 그립·트리거 누름 정도와 손가락 터치에 따라 모양이 바뀝니다. 메뉴·콘솔은 레이저+트리거 또는 검지로 직접 터치.<br>
-<b>PC 미리보기</b>: 마우스로 손 이동, <kbd>휠</kbd> 앞뒤, <kbd>왼클릭</kbd> 누른 채 잡기, <kbd>Tab</kbd> 왼손/오른손 전환(잡은 채 전환하면 계속 잡고 있음), <kbd>G</kbd> 잡기 고정, <kbd>Space</kbd>/<kbd>C</kbd> 트리거 올리기/내리기, <kbd>Q</kbd>/<kbd>E</kbd> 손목 비틀기, <kbd>←↑→↓</kbd> 시점, <kbd>1</kbd>~<kbd>5</kbd> 실습 타입 바꾸기(오른쪽 메뉴와 같음).</p>
+<b>PC 미리보기</b>: 마우스로 손 이동, <kbd>휠</kbd> 앞뒤, <kbd>왼클릭</kbd> 누른 채 잡기, <kbd>Tab</kbd> 왼손/오른손 전환(잡은 채 전환하면 계속 잡고 있음), <kbd>G</kbd> 잡기 고정, <kbd>Space</kbd>/<kbd>C</kbd> 트리거 올리기/내리기, <kbd>Q</kbd>/<kbd>E</kbd> 손목 비틀기, <kbd>←↑→↓</kbd> 또는 오른쪽 아래 화살표 버튼으로 시선 이동(상하좌우), <kbd>1</kbd>~<kbd>5</kbd> 실습 타입 바꾸기(오른쪽 메뉴와 같음).</p>
 <button id="helpBtn" type="button">도움말 접기</button></div>
-<div id="enter"><div class="card"><div class="brand">HIVELAB</div><h1>VR 상호작용 타입 샘플</h1><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋 브라우저에서 누르면 수술실 공간으로 들어갑니다.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div></div>
+<div id="enter"><div class="card"><div class="brand">HIVELAB</div><h1>VR 조작 테스트</h1><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋 브라우저에서 누르면 로비로 들어가 테스트를 고를 수 있어요.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div></div>
 <div id="ver"></div>
+<div id="pad" aria-label="시선 이동"><button class="up" data-k="ArrowUp" type="button" aria-label="위로">▲</button><button class="left" data-k="ArrowLeft" type="button" aria-label="왼쪽">◀</button><button class="down" data-k="ArrowDown" type="button" aria-label="아래로">▼</button><button class="right" data-k="ArrowRight" type="button" aria-label="오른쪽">▶</button></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
