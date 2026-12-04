@@ -1,4 +1,4 @@
-# HIVELAB · VR 조작 테스트 (v0.4)
+# HIVELAB · VR 조작 테스트 (v0.5)
 
 의료기기 VR 실습에 쓰이는 단일 상호작용 타입 5개를 WebXR(three.js)로 구현한 샘플입니다.
 

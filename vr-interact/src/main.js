@@ -8,7 +8,7 @@ import { Hand, POSES, makeGloveMaterial } from './hands.js';
 import { Panel, rr, brandGrad, wrapText, makeRay, BRAND, FONT } from './ui.js';
 import * as MD from './models.js';
 
-const VERSION = 'v0.4';
+const VERSION = 'v0.5';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 
@@ -66,7 +66,7 @@ const P = {
   vitals: new Panel(0.6, 0.42, 1000),
   console: new Panel(0.3, 0.2, 2200),
   menu: new Panel(0.44, 0.44, 2000, { transparent: true }),
-  lobby: new Panel(1.3, 1.0, 1000, { transparent: true }),
+  lobby: new Panel(1.3, 1.05, 1000, { transparent: true }),
   sys: new Panel(0.3, 0.3, 1600, { transparent: true }),
 };
 const uiPanels = [P.console, P.menu, P.lobby, P.sys];
@@ -823,7 +823,7 @@ function loop() {
 // ---------------- lobby ----------------
 // Each test is one entry. Add a new test here (and its own world group) to list it in the lobby.
 const TESTS = [
-  { id: 't1', title: '조작테스트 연계 1', sub: '카테터 삽입 · 라인 연결 · 잠금 링 · 풍선 팽창 · 콘솔 모드 선택', tags: 'T11 · T08 · T09 · T14 · T02', ready: true },
+  { id: 't1', title: '조작테스트 연계 1', sub: '카테터 삽입 → 라인 연결 → 잠금 → 풍선 팽창 → 콘솔 조작', tags: 'T11 · T08 · T09 · T14 · T02', ready: true },
   { id: 't2', title: '조작테스트 연계 2', sub: '다음 테스트 준비 중', tags: '', ready: false },
 ];
 let mode = 'lobby';
@@ -839,26 +839,29 @@ let mode = 'lobby';
 }
 function drawLobby() {
   const p = P.lobby, c = p.ctx, W = p.w, H = p.h; c.clearRect(0, 0, W, H);
+  const NUM = '①②③④⑤⑥⑦⑧⑨';
   c.textAlign = 'center';
-  c.fillStyle = '#fff'; c.font = `900 84px Roboto, ${FONT}`; c.fillText('HIVELAB', W / 2, 110);
-  c.fillStyle = brandGrad(c, W / 2 - 160, 0, W / 2 + 160, 0); c.fillRect(W / 2 - 160, 138, 320, 6);
-  c.fillStyle = '#cfcfe0'; c.font = `300 34px ${FONT}`; c.fillText('Hybrid Digital Solution.', W / 2, 196);
-  rr(c, 150, 236, W - 300, 110, 24); c.fillStyle = 'rgba(16,16,22,0.88)'; c.fill();
-  c.fillStyle = '#fff'; c.font = `700 46px ${FONT}`; c.fillText('VR 조작 테스트', W / 2, 290);
-  c.fillStyle = '#b9b9c9'; c.font = `300 28px ${FONT}`; c.fillText('의료기기 VR 상호작용 타입 검증용 테스트 모음', W / 2, 330);
-  c.textAlign = 'left';
+  c.fillStyle = '#fff'; c.font = `900 88px Roboto, ${FONT}`; c.fillText('HIVELAB', W / 2, 100);
+  c.fillStyle = '#e6e6ee'; c.font = `300 42px Roboto, ${FONT}`; c.fillText('Hybrid Digital Solution.', W / 2, 168);
+  // title box
+  const tx = 130, ty = 215, tw = W - 260, th = 160;
+  rr(c, tx, ty, tw, th, 10); c.fillStyle = 'rgba(16,16,20,0.92)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = brandGrad(c, tx, 0, tx + tw, 0); c.fillRect(tx, ty + th - 2, tw, 7);
+  c.fillStyle = '#fff'; c.font = `700 52px ${FONT}`; c.fillText('VR 조작 테스트', W / 2, ty + 76);
+  c.fillStyle = '#c9c9d6'; c.font = `300 32px ${FONT}`; c.fillText('의료기기 VR 상호작용 타입 검증용 테스트 모음', W / 2, ty + 124);
   p.buttons = [];
   TESTS.forEach((t, i) => {
-    const x = 210, y = 380 + i * 160, w = W - 420, h = 140;
+    const w = 760, x = (W - w) / 2, y = 425 + i * 150, h = 126;
     const hov = p.hover === t.id && t.ready;
-    rr(c, x, y, w, h, 24); c.fillStyle = !t.ready ? 'rgba(28,28,33,0.55)' : hov ? brandGrad(c, x, y, x + w, y) : '#1c1c21'; c.fill();
-    if (t.ready && !hov) { c.strokeStyle = brandGrad(c, x, y, x + w, y); c.lineWidth = 3; rr(c, x + 1.5, y + 1.5, w - 3, h - 3, 23); c.stroke(); }
-    c.fillStyle = t.ready ? '#fff' : '#6d6d7a'; c.font = `700 44px ${FONT}`; c.fillText(`${i + 1}. ${t.title}`, x + 36, y + 60);
-    c.font = `400 27px ${FONT}`; c.fillStyle = t.ready ? (hov ? '#fff' : '#b9b9c9') : '#5c5c68'; c.fillText(t.sub, x + 36, y + 102);
-    if (t.tags) { c.textAlign = 'right'; c.font = `700 26px Roboto, ${FONT}`; c.fillStyle = hov ? '#fff' : '#9d8cff'; c.fillText(t.tags, x + w - 32, y + 60); c.textAlign = 'left'; }
+    rr(c, x, y, w, h, 8); c.fillStyle = hov ? brandGrad(c, x, y, x + w, y) : t.ready ? '#1c1c21' : 'rgba(28,28,33,0.5)'; c.fill();
+    c.globalAlpha = t.ready ? 1 : 0.35; c.fillStyle = brandGrad(c, x, 0, x + w, 0); c.fillRect(x, y + h - 2, w, 6); c.globalAlpha = 1;
+    c.fillStyle = t.ready ? '#fff' : '#6d6d7a'; c.font = `700 44px ${FONT}`; c.fillText(`${NUM[i]} ${t.title}`, W / 2, y + 56);
+    c.font = `400 28px ${FONT}`; c.fillStyle = t.ready ? (hov ? '#fff' : '#c9c9d6') : '#5c5c68';
+    c.fillText(t.tags ? `${t.sub}` : t.sub, W / 2, y + 98);
     if (t.ready) p.buttons.push({ id: t.id, x, y, w, h });
   });
-  const fy = 380 + TESTS.length * 160 + 10;
+  c.textAlign = 'left';
+  const fy = 425 + TESTS.length * 150 + 20;
   if (renderer.xr.isPresenting) {
     const bw = 300; c.textAlign = 'center'; c.font = `700 32px ${FONT}`;
     [['reload', '↻ 새로고침', W / 2 - bw - 15], ['exitvr', 'VR 나가기', W / 2 + 15]].forEach(([id, t, bx]) => {
@@ -866,7 +869,7 @@ function drawLobby() {
       c.fillStyle = '#fff'; c.fillText(t, bx + bw / 2, fy + 46); p.buttons.push({ id, x: bx, y: fy, w: bw, h: 70 });
     });
   } else {
-    c.textAlign = 'center'; c.fillStyle = '#8f8fa3'; c.font = `400 26px ${FONT}`; c.fillText('클릭해서 선택 · 화살표 키나 오른쪽 아래 버튼으로 시선 이동', W / 2, fy + 40);
+    c.textAlign = 'center'; c.fillStyle = '#a9cfd0'; c.font = `400 28px ${FONT}`; c.fillText('클릭해서 선택 · 화살표 키나 오른쪽 아래 버튼으로 시선 이동', W / 2, fy + 40);
   }
   c.textAlign = 'left';
   p.commit();
@@ -894,7 +897,7 @@ function setMode(m) {
   rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
   world.visible = m === 'test'; lobby.visible = m === 'lobby';
   scene.background.set(m === 'lobby' ? 0x0d0d0f : 0xdfe3e8);
-  if (!renderer.xr.isPresenting) { desk.look.yaw = 0; desk.look.pitch = m === 'lobby' ? -0.05 : DESK_CAM.pitch; initDeskHands(); }
+  if (!renderer.xr.isPresenting) { camera.position.copy(m === 'lobby' ? V3(0.04, 1.42, -0.05) : DESK_CAM.pos); desk.look.yaw = 0; desk.look.pitch = m === 'lobby' ? 0 : DESK_CAM.pitch; initDeskHands(); }
   history.replaceState(null, '', m === 'lobby' ? location.pathname : location.pathname + '#t1');
   drawLobby(); drawMenu(); drawSys();
 }
@@ -932,7 +935,7 @@ enterBtn?.addEventListener('click', async () => {
     await renderer.xr.setSession(session);
     overlay.style.display = 'none';
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); drawLobby(); drawSys();
-    session.addEventListener('end', () => { rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.copy(DESK_CAM.pos); setTimeout(() => { drawLobby(); drawSys(); }, 0); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
+    session.addEventListener('end', () => { rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); camera.position.copy(mode === 'lobby' ? V3(0.04, 1.42, -0.05) : DESK_CAM.pos); setTimeout(() => { drawLobby(); drawSys(); }, 0); for (const hs of HS()) { hs.grip = hs.proxyGrip; hs.ray = hs.proxyRay; hs.source = null; } });
   } catch (e) { xrMsg.textContent = 'VR 시작 실패: ' + e.message; }
 });
 skipBtn?.addEventListener('click', () => { audio(); overlay.style.display = 'none'; });
