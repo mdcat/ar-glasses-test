@@ -25,6 +25,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0f;font-family:"N
 #pad button{width:48px;height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(16,16,18,.78);color:#fff;font:700 20px Roboto,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad button:active{background:#6118DE}
 #pad .up{grid-column:2;grid-row:1}#pad .left{grid-column:1;grid-row:2}#pad .down{grid-column:2;grid-row:2}#pad .right{grid-column:3;grid-row:2}
+#dlBtn{position:fixed;right:12px;top:34px;z-index:13;background:rgba(16,16,18,.82);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 12px;font:500 13px "Noto Sans KR",sans-serif;cursor:pointer}
+#dl{position:fixed;right:12px;top:70px;z-index:14;width:340px;max-height:calc(100vh - 90px);overflow:auto;background:rgba(16,16,18,.95);color:#eee;border-radius:12px;border:1px solid rgba(255,255,255,.18);padding:14px;display:none;font-size:13px}
+#dl.open{display:block}#dl h2{font:700 15px "Noto Sans KR",sans-serif;margin:0 0 4px}#dl p{margin:0 0 10px;color:#aab;line-height:1.5;font-size:12px}
+#dl button.item,#dlList button{display:block;width:100%;text-align:left;background:#1c1c21;color:#fff;border:0;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#132FD9,#B845F8,#FB5EA6) 1;border-radius:0;padding:9px 10px;margin:0 0 6px;cursor:pointer;font:inherit}
+#dlList button:hover{background:#2a2a36}#dlList button:disabled{opacity:.5;cursor:wait}#dlList b{display:block;font-weight:500}#dlList span{color:#9d9db0;font:12px Roboto,sans-serif}
+#dlZip{display:block;background:linear-gradient(90deg,#132FD9,#B845F8,#FB5EA6);color:#fff;text-decoration:none;border-radius:8px;padding:9px 10px;margin:0 0 10px;font-weight:500}
+#dlClose{float:right;background:none;border:0;color:#ccc;font-size:18px;cursor:pointer}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;z-index:5}
 </style>
 </head>
@@ -37,7 +44,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0f;font-family:"N
 <button id="helpBtn" type="button">도움말 접기</button></div>
 <div id="enter"><div class="card"><div class="brand">HIVELAB</div><h1>VR 조작 테스트</h1><button id="enterBtn" type="button">VR로 들어가기</button><p id="xrMsg">헤드셋 브라우저에서 누르면 로비로 들어가 테스트를 고를 수 있어요.</p><button class="skip" id="skipBtn" type="button">화면에서 미리보기</button></div></div>
 <div id="ver"></div>
+<button id="dlBtn" type="button">⬇ 모델 다운로드</button>
+<div id="dl"><button id="dlClose" type="button" aria-label="닫기">✕</button><h2>샘플 모델 다운로드</h2><p>코드로 만든 임시 모델을 glTF(.glb)로 받아요. 모델러 참고용입니다. 단위 m, Y축 위. 개별 파일은 바닥 중앙이 원점, 전체 배치는 실제 위치 그대로. 화면(모니터·콘솔)은 현재 표시 내용이 텍스처로 들어갑니다. 블렌더: File › Import › glTF 2.0.</p><a id="dlZip" href="export/hivelab_models.zip" download>⬇ 전체 묶음 ZIP (GLB + 블렌더 .blend + 미리보기 + 치수표)</a><div id="dlList"></div></div>
 <div id="pad" aria-label="시선 이동"><button class="up" data-k="ArrowUp" type="button" aria-label="위로">▲</button><button class="left" data-k="ArrowLeft" type="button" aria-label="왼쪽">◀</button><button class="down" data-k="ArrowDown" type="button" aria-label="아래로">▼</button><button class="right" data-k="ArrowRight" type="button" aria-label="오른쪽">▶</button></div>
-<script type="module" src="app.js?v=0.7"></script>
+<script type="module" src="app.js?v=0.8"></script>
 </body>
 </html>

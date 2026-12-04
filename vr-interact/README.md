@@ -1,4 +1,4 @@
-# HIVELAB · VR 조작 테스트 (v0.7)
+# HIVELAB · VR 조작 테스트 (v0.8)
 
 의료기기 VR 실습에 쓰이는 단일 상호작용 타입 5개를 WebXR(three.js)로 구현한 샘플입니다.
 
@@ -28,3 +28,7 @@
 ## 빌드
 `src/*.js` → `app.js` (three.js 포함 번들). `npm i three esbuild` 후 `NM=./node_modules ./build.sh`.
 모델은 모두 코드로 만든 임시 모델입니다. 실제 제작에서는 glTF + KTX2 + 구운 조명으로 교체합니다.
+
+## 모델 다운로드 (v0.8)
+- PC 화면 우측 상단 `⬇ 모델 다운로드`: 코드로 만든 샘플 모델을 현재 상태 그대로 GLB로 내려받음 (GLTFExporter)
+- 전체 묶음: `export/hivelab_models.zip` (GLB + 블렌더 .blend + 미리보기 + 치수표 `export/README.md`)

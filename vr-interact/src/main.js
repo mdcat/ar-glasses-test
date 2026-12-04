@@ -4,11 +4,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { Hand, POSES, makeGloveMaterial } from './hands.js';
 import { Panel, rr, brandGrad, wrapText, makeRay, BRAND, FONT } from './ui.js';
 import * as MD from './models.js';
 
-const VERSION = 'v0.7';
+const VERSION = 'v0.8';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 
@@ -74,10 +75,10 @@ const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return f
 const activePanels = () => uiPanels.filter((p) => shown(p.mesh));
 
 // ---------------- world ----------------
-MD.buildRoom(world);
-MD.buildTable(world);
-MD.buildMonitorBoom(world, P);
-MD.buildSurgicalLight(world);
+const room = MD.buildRoom(world);
+const table = MD.buildTable(world);
+const boom = MD.buildMonitorBoom(world, P);
+const surgLight = MD.buildSurgicalLight(world);
 const tray = MD.buildTray(world);
 const cons = MD.buildConsole(world, P.console);
 const pump = MD.buildPump(world);
@@ -953,6 +954,72 @@ function setMode(m) {
 function goLobby() { setMode('lobby'); }
 function goTest(id) { setMode('test'); if (!task) startTask('T11'); }
 
+
+// ---------------- model download (PC) ----------------
+// Exports the code-built models as glTF binary (.glb) straight from the running scene, so modelers get the
+// current sample geometry, sizes and screen layouts as reference. Units: metres, Y up.
+const EXPORTS = [
+  { file: 'monitor_boom', name: '모니터 붐 (스텝·투시·바이탈 화면)', obj: () => boom },
+  { file: 'y_hub', name: 'Y-커넥터 허브', obj: () => yhub },
+  { file: 'catheter', name: '카테터 (현재 삽입 상태의 튜브)', obj: () => catheterMesh },
+  { file: 'introducer_sheath', name: '시스 (삽입구)', obj: () => sheath },
+  { file: 'luer_connector', name: '심정지액 라인 커넥터 + 잠금 링', obj: () => connector },
+  { file: 'inflation_syringe', name: '인플레이션 시린지', obj: () => syringe },
+  { file: 'balloon_console', name: '풍선 콘솔 (화면 포함)', obj: () => cons.group },
+  { file: 'infusion_pump', name: '주입 펌프', obj: () => pump },
+  { file: 'instrument_tray', name: '기구 트레이', obj: () => tray },
+  { file: 'table_patient', name: '수술대 + 환자·드레이프', obj: () => table },
+  { file: 'surgical_light', name: '수술등', obj: () => surgLight },
+  { file: 'room', name: '수술실 공간', obj: () => room },
+];
+const LAYOUT = { file: 'scene_layout', name: '전체 배치 (위 모델 전부, 실제 위치 그대로)' };
+function exportable(src, recenter, label) {
+  src.updateMatrixWorld(true);
+  const saved = []; src.traverse((o) => { saved.push([o, o.userData]); o.userData = {}; });
+  const c = src.clone(true);
+  for (const [o, u] of saved) o.userData = u;
+  c.traverse((o) => { if (o.isSprite) o.visible = false; });
+  // bake the object's world transform, then optionally move it to the origin (bottom-centre) for single files
+  src.matrixWorld.decompose(c.position, c.quaternion, c.scale);
+  let k = 0; c.name = label;
+  c.traverse((o) => { if (o !== c && !o.name) o.name = `${label}_${o.isMesh ? 'part' : 'grp'}${String(++k).padStart(2, '0')}`; });
+  const wrap = new THREE.Group(); wrap.name = label; wrap.add(c);
+  if (recenter) {
+    const bb = new THREE.Box3().setFromObject(c); const ctr = bb.getCenter(new THREE.Vector3());
+    c.position.sub(V3(ctr.x, bb.min.y, ctr.z));
+  }
+  return wrap;
+}
+function sizeMM(o) { const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); return [s.x, s.y, s.z].map((v) => Math.round(v * 1000)); }
+async function toGLB(obj) {
+  return new Promise((res, rej) => new GLTFExporter().parse(obj, (r) => res(r), rej, { binary: true, onlyVisible: true, maxTextureSize: 2048 }));
+}
+function saveBlob(buf, name) {
+  const url = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function exportOne(file) {
+  drawSteps(); drawConsole();
+  let obj, name;
+  if (file === LAYOUT.file) { obj = new THREE.Group(); for (const e of EXPORTS) obj.add(exportable(e.obj(), false, e.file)); obj.name = LAYOUT.file; name = LAYOUT.file; }
+  else { const e = EXPORTS.find((x) => x.file === file); obj = exportable(e.obj(), true, e.file); name = e.file; }
+  const buf = await toGLB(obj); return { buf, name: `hivelab_${name}.glb` };
+}
+function buildDownloadMenu() {
+  const box = document.getElementById('dlList'); if (!box) return;
+  box.innerHTML = '';
+  for (const e of [...EXPORTS, LAYOUT]) {
+    const b = document.createElement('button'); b.type = 'button';
+    const mm = e.obj ? sizeMM(e.obj()) : null;
+    b.innerHTML = `<b>${e.name}</b><span>${e.file}.glb${mm ? ` · ${mm[0]}×${mm[1]}×${mm[2]} mm` : ''}</span>`;
+    b.addEventListener('click', async () => { b.disabled = true; try { const r = await exportOne(e.file); saveBlob(r.buf, r.name); } finally { b.disabled = false; } });
+    box.appendChild(b);
+  }
+}
+document.getElementById('dlBtn')?.addEventListener('click', () => { const d = document.getElementById('dl'); const open = d.classList.toggle('open'); if (open) buildDownloadMenu(); });
+document.getElementById('dlClose')?.addEventListener('click', () => document.getElementById('dl').classList.remove('open'));
+
 // ---------------- boot ----------------
 async function boot() {
   try { await Promise.all([document.fonts.load(`700 40px "Noto Sans KR"`), document.fonts.load(`400 30px "Noto Sans KR"`), document.fonts.load(`900 40px Roboto`), document.fonts.load(`300 60px Roboto`)]); } catch (e) { }
@@ -965,7 +1032,7 @@ async function boot() {
   drawMenu(); drawConsole(); drawSteps();
   setMode(q === 'T1' || TASKS.some((t) => t.id === q) ? 'test' : 'lobby');
   renderer.setAnimationLoop(loop);
-  window.SIM = { hands, sim, startTask, TASKS, TESTS, goLobby, goTest, get mode() { return mode; }, camera, tryGrab, release, desk, scene, renderer, grabbables, A, OUT, S, portWorld, pressButton, P };
+  window.SIM = { exportOne, EXPORTS, hands, sim, startTask, TASKS, TESTS, goLobby, goTest, get mode() { return mode; }, camera, tryGrab, release, desk, scene, renderer, grabbables, A, OUT, S, portWorld, pressButton, P };
   document.getElementById('loading')?.remove();
 }
 boot();
